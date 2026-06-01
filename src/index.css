@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  /* Couleurs de la marque (Brand) */
+  --color-brand: #3B4FE4;          /* Bleu royal principal */
+  --color-brand-hover: #2A3BC2;    /* Bleu survol */
+  --color-brand-light: #EEF0FF;    /* Fond bleu clair / badges */
+
+  /* Nuances sombres (Navy) */
+  --color-navy: #0B1E33;           /* Bleu nuit (Landing section & Footer) */
+  --color-navy-sidebar: #0F172A;   /* Fond des sidebars */
+
+  /* Touches haut de gamme (Gold) */
+  --color-gold: #8B7343;           /* Doré principal */
+  --color-gold-light: #C5A880;     /* Doré clair */
+
+  /* Statuts */
+  --color-status-success: #10B981; /* Vert (Confirmé / Payé) */
+  --color-status-warning: #F59E0B; /* Orange (En attente) */
+  --color-status-danger: #EF4444;  /* Rouge (Annulé / En retard) */
+
+  /* Typographie */
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+}
