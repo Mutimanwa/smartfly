@@ -6,6 +6,10 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Lato', 'sans-serif'],     
+        title: ['Poppins', 'sans-serif'], 
+      },
     },
   },
   plugins: [],

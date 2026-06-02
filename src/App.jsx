@@ -1,9 +1,87 @@
+import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from 'react-router-dom';
+
+// LAYOUT CENTRAL
+import DashboardLayout from './layouts/DashboardLayout';
+
+// PAGES PUBLIQUES (Landing & Auth)
+import Home from './pages/leading/Home'; // Ta Leading / Landing page
+import Login from './pages/auth/Login';
+import Register from './pages/auth/Register';
+
+// PAGES ADMINISTRATION (ADMIN)
+import AdminDashboard from './pages/admin/Dashboard';
+import AdminVols from './pages/admin/Vols';
+import AdminClients from './pages/admin/Clients';
+import AdminSejours from './pages/admin/Sejours';
+import AdminReservations from './pages/admin/Reservations';
+import AdminFinances from './pages/admin/Finances';
+import AdminParametres from './pages/admin/Parametres';
+
+// PAGES VOYAGEURS (CLIENTS)
+import ClientDashboard from './pages/clients/Dashboard';
+import VolsDisponibles from './pages/clients/VolsDisponible';
+import SejoursClient from './pages/clients/SejoursClient';
+import Paiement from './pages/clients/Paiement';
+import Confirmation from './pages/clients/Confirmation';
+import Sidebar from './components/shared/Sidebar';
+import AuthLayout from './layouts/AuthLayout';
+
 export default function App() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100">
-      <h1 className="text-4xl font-bold bg-brand text-primary">
-        Tailwind CSS v4 fonctionne !
-      </h1>
-    </div>
-  );
+   return (
+      <Router>
+         <Routes>
+
+            {/* ================= ROUTES PUBLIQUES ================= */}
+
+            <Route path="/" element={<Home />} />
+            <Route path='/auth' element={<AuthLayout><Outlet /></AuthLayout>}>
+               <Route path="/login" element={<Login />} />
+               <Route path="/register" element={<Register />} />
+            </Route>
+
+
+            {/* ================= ESPACE ADMINISTRATION ================= */}
+            <Route
+               path="/admin"
+               element={
+                  <DashboardLayout role="admin" userProfile={{ name: "Nelson Blessing", role: "Directeur Agence" }} sidebarMenu={<Sidebar role="admin" />}>
+                     <Outlet />
+                  </DashboardLayout>
+               }
+            >
+               {/* Redirection automatique de /admin vers /admin/dashboard */}
+               <Route index element={<Navigate to="dashboard" replace />} />
+               <Route path="dashboard" element={<AdminDashboard />} />
+               <Route path="vols" element={<AdminVols />} />
+               <Route path="sejours" element={<AdminSejours />} />
+               <Route path="clients" element={<AdminClients />} />
+               <Route path="reservations" element={<AdminReservations />} />
+               <Route path="finances" element={<AdminFinances />} />
+               <Route path="parametres" element={<AdminParametres />} />
+            </Route>
+
+            {/* ================= ESPACE CLIENTS / VOYAGEURS ================= */}
+            <Route
+               path="/client"
+               element={
+                  <DashboardLayout role="client" userProfile={{ name: "Sophie Marchand", role: "Membre Premium" }} sidebarMenu={<Sidebar role="client" />}>
+                     <Outlet />
+                  </DashboardLayout>
+               }
+            >
+               {/* Redirection automatique de /client vers /client/dashboard */}
+               <Route index element={<Navigate to="dashboard" replace />} />
+               <Route path="dashboard" element={<ClientDashboard />} />
+               <Route path="vols" element={<VolsDisponibles />} />
+               <Route path="sejours" element={<SejoursClient />} />
+               <Route path="paiement" element={<Paiement />} />
+               <Route path="confirmation" element={<Confirmation />} />
+            </Route>
+
+            {/* Redirection globale si la route n'existe pas (404) */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+
+         </Routes>
+      </Router>
+   );
 }

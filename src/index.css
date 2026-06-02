@@ -21,6 +21,9 @@
 
   /* Typographie */
   --font-sans: "Inter", system-ui, sans-serif;
+
+  --font-sans: "Lato", sans-serif;
+  --font-title: "Poppins", sans-serif;
 }
 
 @layer base {
