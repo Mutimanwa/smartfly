@@ -25,6 +25,11 @@ import Paiement from './pages/clients/Paiement';
 import Confirmation from './pages/clients/Confirmation';
 import Sidebar from './components/shared/Sidebar';
 import AuthLayout from './layouts/AuthLayout';
+import ParametresClient from './pages/clients/Parametre';
+import AjouterVol from './pages/admin/AjouterVol';
+import AjouterSejour from './pages/admin/AjouterSejour';
+import MesVoyages from './pages/clients/MesVoyages';
+
 
 export default function App() {
    return (
@@ -35,8 +40,8 @@ export default function App() {
 
             <Route path="/" element={<Home />} />
             <Route path='/auth' element={<AuthLayout><Outlet /></AuthLayout>}>
-               <Route path="/login" element={<Login />} />
-               <Route path="/register" element={<Register />} />
+               <Route path="login" element={<Login />} />
+               <Route path="register" element={<Register />} />
             </Route>
 
 
@@ -53,7 +58,9 @@ export default function App() {
                <Route index element={<Navigate to="dashboard" replace />} />
                <Route path="dashboard" element={<AdminDashboard />} />
                <Route path="vols" element={<AdminVols />} />
+               <Route path="vols/ajouter" element={<AjouterVol />} />
                <Route path="sejours" element={<AdminSejours />} />
+               <Route path="sejours/ajouter" element={<AjouterSejour />} />
                <Route path="clients" element={<AdminClients />} />
                <Route path="reservations" element={<AdminReservations />} />
                <Route path="finances" element={<AdminFinances />} />
@@ -74,8 +81,9 @@ export default function App() {
                <Route path="dashboard" element={<ClientDashboard />} />
                <Route path="vols" element={<VolsDisponibles />} />
                <Route path="sejours" element={<SejoursClient />} />
-               <Route path="paiement" element={<Paiement />} />
+               <Route path="voyages" element={<MesVoyages />} />
                <Route path="confirmation" element={<Confirmation />} />
+               <Route path="parametres" element={<ParametresClient /> } />
             </Route>
 
             {/* Redirection globale si la route n'existe pas (404) */}

@@ -1,3 +1,4 @@
+import { Hotel, Plane } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 // import Card from '../../components/ui/Card';
@@ -167,14 +168,14 @@ export default function Dashboard() {
             <div className="p-5 flex-1 flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
-                  <span className="mt-0.5 text-indigo-600">🛫</span>
+                  <span className="mt-0.5 text-indigo-600"><Plane /></span>
                   <div>
                     <h4 className="text-xs font-bold text-slate-900">Vol AF272</h4>
                     <p className="text-[11px] text-slate-400 font-medium">Paris (CDG) ➔ Tokyo (HND)</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <span className="mt-0.5 text-indigo-600">🏨</span>
+                  <span className="mt-0.5 text-indigo-600"><Hotel /></span>
                   <div>
                     <h4 className="text-xs font-bold text-slate-900">Park Hyatt Tokyo</h4>
                     <p className="text-[11px] text-slate-400 font-medium">5 Nuits • Suite Junior</p>

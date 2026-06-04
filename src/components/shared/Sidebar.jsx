@@ -29,9 +29,9 @@ export default function Sidebar({ role = 'client' }) {
     ],
     client: [
       { label: "Mon Dashboard", path: "/client/dashboard", icon: Icons.Dashboard },
-      { label: "Mes Vols", path: "/client/vols", icon: Icons.Vols },
       { label: "Mes Séjours", path: "/client/sejours", icon: Icons.Sejours },
-      { label: "Mes Factures", path: "/client/finances", icon: Icons.Finances },
+      { label: "Mes Voyages", path: "/client/voyages", icon: Icons.Vols },
+      { label: "Vols", path: "/client/vols", icon: Icons.Vols },
       { label: "Mon Profil", path: "/client/parametres", icon: Icons.Parametres },
     ]
   };

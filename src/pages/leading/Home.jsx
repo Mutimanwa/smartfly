@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Input from '../../components/ui/Input';
+import { Calendar, Hotel, Map, MapPin, Plane,  Shield, Users } from 'lucide-react';
 
 export default function Home() {
   return (
@@ -20,7 +21,7 @@ export default function Home() {
           <a href="#contact" className="hover:text-gold-light transition-colors">Contact</a>
         </div>
         
-        <Link to="/login">
+        <Link to="/auth/login">
           <Button variant="gold" size="sm" className="font-bold w-full md:w-auto h-10 px-8">
             S'inscrire
           </Button>
@@ -39,21 +40,21 @@ export default function Home() {
         />
         <div className="absolute inset-0 bg-black/20 z-0" />
 
-        <div className="relative z-10 flex flex-col items-center w-full max-w-5xl mt-20">
+        <div className="relative z-10 flex flex-col items-center w-full max-w-5xl  ">
           <h1 className="text-5xl md:text-7xl font-bold text-white mb-12 text-center drop-shadow-lg">
             Explorez le monde facilement
           </h1>
 
           {/* Widget de Recherche (La barre blanche) */}
-          <div className="bg-white/95 backdrop-blur-md p-4 rounded-3xl shadow-2xl flex flex-col md:flex-row gap-4 w-full items-end">
+          <div className="bg-slate-100/95 backdrop-blur-md p-6 rounded-3xl shadow-2xl flex flex-col md:flex-row gap-4 w-full items-end">
             <div className="flex-1 w-full">
-              <Input label="Destination" id="dest" placeholder="Où allez-vous ?" />
+              <Input label="Destination" icon={MapPin} id="dest" placeholder="Où allez-vous ?" />
             </div>
             <div className="flex-1 w-full">
-              <Input label="Dates" id="dates" type="date" />
+              <Input label="Dates" id="dates" icon={Calendar} type="date" />
             </div>
             <div className="flex-1 w-full">
-              <Input label="Voyageurs" id="pax" type="number" min="1" placeholder="2" />
+              <Input label="Voyageurs" id="pax" icon={Users} type="number" min="1" placeholder="2" />
             </div>
             <Button variant="gold" size="lg" className="w-full md:w-auto h-11.5 px-8">
               Rechercher
@@ -72,7 +73,7 @@ export default function Home() {
             <h2 className="text-3xl font-bold text-slate-900">Destinations prisées</h2>
             <p className="text-slate-500 mt-2">Découvrez notre sélection des endroits les plus extraordinaires pour votre prochain voyage.</p>
           </div>
-          <a href="#" className="hidden md:flex items-center gap-2 text-sm font-bold text-brand hover:text-brand-hover">
+          <a href="#" className="hidden md:flex items-center gap-2 text-sm font-bold text-gold border-b-2 pointer hover:text-light-hover">
             Voir plus &rarr;
           </a>
         </div>
@@ -80,10 +81,10 @@ export default function Home() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {/* Cartes Destinations */}
           {[
-            { city: 'Paris', desc: 'France', img: 'https://images.unsplash.com/photo-1502602881469-4478d8fe01de?w=600&h=800&fit=crop' },
+            { city: 'Paris', desc: 'France', img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&h=800&fit=crop' },
             { city: 'Dubai', desc: 'Émirats Arabes Unis', img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&h=800&fit=crop' },
             { city: 'Zanzibar', desc: 'Tanzanie', img: 'https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?w=600&h=800&fit=crop' },
-            { city: 'Tokyo', desc: 'Japon', img: 'https://images.unsplash.com/photo-1540959733332-eab4deceeaf7?w=600&h=800&fit=crop' }
+            { city: 'Tokyo', desc: 'Japon', img: 'https://images.unsplash.com/photo-1526481280693-3bfa7568e0f3?w=600&h=400&fit=crop' }
           ].map((dest, i) => (
             <Card key={i} hoverable className="group">
               <div className="h-64 overflow-hidden">
@@ -156,10 +157,10 @@ export default function Home() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {[
-            { icon: '✈️', title: 'Réservation Vols', desc: 'Accédez à des centaines de compagnies aériennes aux meilleurs tarifs.' },
-            { icon: '🏨', title: 'Hôtels de Luxe', desc: 'Des partenariats exclusifs pour des établissements triés sur le volet.' },
-            { icon: '🗺️', title: 'Séjours Clé en Main', desc: 'Des circuits personnalisés organisés de A à Z par nos experts.' },
-            { icon: '🛡️', title: "Assistance Voyage", desc: "Une équipe disponible 24h/24 pour répondre à tous vos besoins." }
+            { icon: <Plane />, title: 'Réservation Vols', desc: 'Accédez à des centaines de compagnies aériennes aux meilleurs tarifs.' },
+            { icon: <Hotel />, title: 'Hôtels de Luxe', desc: 'Des partenariats exclusifs pour des établissements triés sur le volet.' },
+            { icon: <Map />, title: 'Séjours Clé en Main', desc: 'Des circuits personnalisés organisés de A à Z par nos experts.' },
+            { icon: <Shield />, title: "Assistance Voyage", desc: "Une équipe disponible 24h/24 pour répondre à tous vos besoins." }
           ].map((service, i) => (
             <div key={i} className="text-center p-6 border border-slate-100 rounded-3xl hover:shadow-lg transition-all">
               <div className="text-4xl mb-4 bg-slate-50 w-16 h-16 mx-auto rounded-2xl flex items-center justify-center">{service.icon}</div>
