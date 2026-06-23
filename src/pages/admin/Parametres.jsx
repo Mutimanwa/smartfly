@@ -1,12 +1,40 @@
-import  { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from '../../services/api';
 
 export default function Parametres() {
+  const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [twoFA, setTwoFA] = useState(true);
-  const [theme, setTheme] = useState('clair'); // clair, sombre, systeme
+  const [theme, setTheme] = useState('clair');
+
+  /**
+   * Chargement du profil utilisateur
+   */
+  useEffect(() => {
+    let mounted = true;
+    api.get('/auth/me')
+      .then(data => {
+        if (!mounted) return;
+        setProfile(data);
+      })
+      .catch(err => {
+        if (!mounted) return;
+        setError(err?.message || "Erreur lors du chargement du profil");
+      })
+      .finally(() => {
+        if (!mounted) return;
+        setLoading(false);
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  if (loading) return <div className="p-8 text-slate-400 font-bold font-sans">Chargement du profil...</div>;
+  if (error) return <div className="p-8 text-rose-500 font-bold font-sans">{error}</div>;
 
   return (
     <div className="space-y-6 p-6 bg-slate-50/50 min-h-screen animate-fade-in pb-24 relative">
-      
+
       {/* FIL D'ARIANE & EN-TÊTE */}
       <div>
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1">
@@ -21,10 +49,10 @@ export default function Parametres() {
 
       {/* DISPOSITION EN GRILLE PRINCIPALE */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        
+
         {/* COLONNE GAUCHE & CENTRALE (2/3) : INFORMATIONS ET SÉCURITÉ */}
         <div className="lg:col-span-2 space-y-6">
-          
+
           {/* BLOC 1 : INFORMATIONS PERSONNELLES */}
           <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs">
             <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4 mb-6">
@@ -38,9 +66,9 @@ export default function Parametres() {
               {/* Zone Upload Photo */}
               <div className="flex flex-col items-center text-center space-y-2.5 min-w-[140px]">
                 <div className="relative w-24 h-24 rounded-full border-4 border-indigo-50 shadow-inner bg-slate-100 overflow-hidden group">
-                  <img 
-                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" 
-                    alt="Nelson Blessing" 
+                  <img
+                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
+                    alt="Nelson Blessing"
                     className="w-full h-full object-cover"
                   />
                   <label className="absolute inset-0 bg-black/40 flex items-center justify-center cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity rounded-full">
@@ -62,34 +90,34 @@ export default function Parametres() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">Nom Complet</label>
-                  <input 
-                    type="text" 
-                    defaultValue="Nelson blessing" 
+                  <input
+                    type="text"
+                    defaultValue={profile?.nom}
                     className="w-full px-3.5 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-250 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-50 outline-none transition-all shadow-xs"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-400 mb-1.5">Rôle</label>
-                  <input 
-                    type="text" 
-                    defaultValue="Administrateur Principal" 
-                    disabled 
-                    className="w-full px-3.5 py-2 text-xs font-bold text-slate-400 bg-slate-50 border border-slate-200 rounded-xl cursor-not-allowed shadow-inner"
+                  <input
+                    type="text"
+                    defaultValue={profile?.role || 'Administrateur'}
+                    disabled
+                    className="w-full px-3.5 py-2 text-xs font-bold text-slate-400 bg-slate-50 border border-slate-200 rounded-xl cursor-not-allowed shadow-inner uppercase"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">Email</label>
-                  <input 
-                    type="email" 
-                    defaultValue="admin@smartfly.com" 
+                  <input
+                    type="email"
+                    defaultValue={profile?.email}
                     className="w-full px-3.5 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-250 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-50 outline-none transition-all shadow-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Téléphone</label>
-                  <input 
-                    type="text" 
-                    defaultValue="+256 66 32 28 78" 
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Prénom</label>
+                  <input
+                    type="text"
+                    defaultValue={profile?.prenom || ''}
                     className="w-full px-3.5 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-250 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-50 outline-none transition-all shadow-xs"
                   />
                 </div>
@@ -134,9 +162,9 @@ export default function Parametres() {
                   <p className="text-[10px] font-semibold text-indigo-600/80 mt-0.5">Ajoutez une couche de sécurité supplémentaire à votre compte.</p>
                 </div>
               </div>
-              
+
               {/* Bouton Toggle Switch */}
-              <button 
+              <button
                 onClick={() => setTwoFA(!twoFA)}
                 className={`w-11 h-6 flex items-center rounded-full p-0.5 transition-colors duration-200 cursor-pointer outline-none ${twoFA ? 'bg-indigo-600' : 'bg-slate-300'}`}
               >
@@ -177,9 +205,9 @@ export default function Parametres() {
             <div className="mb-6">
               <label className="block text-xs font-bold text-slate-700 mb-1.5">Thème du système</label>
               <div className="grid grid-cols-3 gap-2.5">
-                
+
                 {/* Thème Clair */}
-                <button 
+                <button
                   onClick={() => setTheme('clair')}
                   className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center cursor-pointer transition-all ${theme === 'clair' ? 'border-indigo-600 bg-indigo-50/40 text-indigo-600 ring-2 ring-indigo-50' : 'border-slate-200 text-slate-500 bg-white hover:bg-slate-50'}`}
                 >
@@ -190,7 +218,7 @@ export default function Parametres() {
                 </button>
 
                 {/* Thème Sombre */}
-                <button 
+                <button
                   onClick={() => setTheme('sombre')}
                   className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center cursor-pointer transition-all ${theme === 'sombre' ? 'border-indigo-600 bg-indigo-50/40 text-indigo-600 ring-2 ring-indigo-50' : 'border-slate-200 text-slate-500 bg-white hover:bg-slate-50'}`}
                 >
@@ -201,7 +229,7 @@ export default function Parametres() {
                 </button>
 
                 {/* Thème Système */}
-                <button 
+                <button
                   onClick={() => setTheme('systeme')}
                   className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center cursor-pointer transition-all ${theme === 'systeme' ? 'border-indigo-600 bg-indigo-50/40 text-indigo-600 ring-2 ring-indigo-50' : 'border-slate-200 text-slate-500 bg-white hover:bg-slate-50'}`}
                 >

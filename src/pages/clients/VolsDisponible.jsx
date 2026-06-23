@@ -1,48 +1,47 @@
+import { useEffect, useState } from 'react';
+import { api } from '../../services/api';
+import { useNavigate } from 'react-router-dom';
+
 export default function VolsDisponibles() {
-  // Liste des vols calquée sur la maquette "vols disponible_2.png"
-  const vols = [
-    {
-      compagnie: 'AIR FRANCE',
-      logo: '✈️', // Remplacer par une image ou icône réelle si nécessaire
-      depart: '10:45',
-      arrivee: '22:30',
-      duree: '11h 45m',
-      escales: 'Direct',
-      isDirect: true,
-      prix: '845€',
-      mention: 'Inclus : 1 bagage',
-      badge: null
-    },
-    {
-      compagnie: 'EMIRATES',
-      logo: '✨',
-      depart: '14:20',
-      arrivee: '05:40',
-      duree: '15h 20m',
-      escales: '1 escale (DXB)',
-      isDirect: false,
-      prix: '720€',
-      mention: 'Prix le plus bas',
-      badge: { texte: 'Éco-responsable', style: 'bg-emerald-400 text-slate-950' }
-    },
-    {
-      compagnie: 'JAPAN AIRLINES',
-      logo: '🌸',
-      depart: '19:00',
-      arrivee: '07:05',
-      duree: '12h 05m',
-      escales: 'Direct',
-      isDirect: true,
-      prix: '910€',
-      mention: 'Meilleur confort',
-      badge: null,
-      customMentionStyle: 'text-emerald-600 font-black'
-    }
-  ];
+  const [vols, setVols] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  /**
+   * Chargement des vols
+   */
+  useEffect(() => {
+    let mounted = true;
+    api.get('/vols')
+      .then(data => {
+        if (!mounted) return;
+        setVols(data);
+      })
+      .catch(err => {
+        if (!mounted) return;
+        setError(err?.message || "Erreur lors du chargement des vols");
+      })
+      .finally(() => {
+        if (!mounted) return;
+        setLoading(false);
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  /**
+   * Redirection vers le tunnel de réservation
+   */
+  const handleBooking = (vol) => {
+    navigate(`/client/reservation?vol=${vol._id}`);
+  };
+
+  if (loading) return <div className="p-8 text-slate-400 font-bold font-sans">Recherche des meilleurs vols...</div>;
+  if (error) return <div className="p-8 text-rose-500 font-bold font-sans">{error}</div>;
 
   return (
     <div className="p-6 bg-slate-50/50 min-h-screen font-sans animate-fade-in">
-      
+
       {/* 1. BARRE DE RÉCAPITULATIF DE RECHERCHE */}
       <div className="max-w-6xl mx-auto bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
         {/* Départ */}
@@ -89,11 +88,11 @@ export default function VolsDisponibles() {
 
       {/* 2. CONTENU PRINCIPAL : FILTRES GAUCHE & RÉSULTATS DROITE */}
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
-        
+
         {/* COLONNE GAUCHE : FILTRES */}
         <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-2xs space-y-6">
           <h2 className="text-sm font-black text-slate-800 tracking-tight">Filtres</h2>
-          
+
           {/* Filtre : Budget */}
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs font-bold">
@@ -169,7 +168,7 @@ export default function VolsDisponibles() {
 
         {/* COLONNE DROITE : LISTE DES VOLS */}
         <div className="lg:col-span-3 space-y-4">
-          
+
           {/* Compteur et Tri */}
           <div className="flex justify-between items-center px-1">
             <p className="text-sm font-bold text-slate-500">
@@ -184,81 +183,77 @@ export default function VolsDisponibles() {
             </div>
           </div>
 
-          {/* Boucle d'affichage des cartes de vols */}
-          {vols.map((vol, index) => (
-            <div 
-              key={index} 
-              className="bg-white border border-slate-200/80 rounded-2xl shadow-2xs p-5 relative overflow-hidden flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 hover:border-slate-300 transition-all"
+          {/* Boucle d'affichage des cartes de vols (Réelles) */}
+          {vols.map((vol) => (
+            <div
+              key={vol._id}
+              className="bg-white border border-slate-200/80 rounded-2xl shadow-2xs p-5 relative overflow-hidden flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 hover:border-slate-300 transition-all font-sans"
             >
-              {/* Badge Éco-responsable posé en haut à droite absolu si existant */}
-              {vol.badge && (
-                <span className={`absolute top-0 right-0 ${vol.badge.style} text-[9px] font-black px-3 py-1 rounded-bl-xl tracking-wide uppercase`}>
-                  {vol.badge.texte}
+              {/* Badge Promo ou autre (statique pour l'instant) */}
+              {vol.price < 500 && (
+                <span className="absolute top-0 right-0 bg-emerald-400 text-slate-950 text-[9px] font-black px-3 py-1 rounded-bl-xl tracking-wide uppercase">
+                  PRIX CANON
                 </span>
               )}
 
-              {/* Bloc Gauche : Compagnie Logotype */}
+              {/* Bloc Gauche : Compagnie */}
               <div className="flex items-center gap-4 min-w-[140px]">
-                <div className="w-12 h-12 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-center text-xl shadow-3xs">
-                  {vol.logo}
+                <div className="w-12 h-12 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-center text-xl shadow-inner">
+                  ✈️
                 </div>
-                <span className="text-[10px] font-black text-slate-800 tracking-wider uppercase">
-                  {vol.compagnie}
-                </span>
+                <div>
+                  <span className="text-[10px] font-black text-slate-400 tracking-wider uppercase block">
+                    {vol.flightNumber}
+                  </span>
+                  <span className="text-xs font-black text-slate-800 uppercase">
+                    Air SmartFly
+                  </span>
+                </div>
               </div>
 
-              {/* Bloc Central : Horaires & Trajet (Segmenté asymétrique) */}
+              {/* Bloc Central : Horaires & Trajet */}
               <div className="flex-1 flex items-center justify-between max-w-md mx-auto w-full">
-                {/* Départ */}
                 <div className="text-center sm:text-left">
-                  <span className="block text-xl font-black text-slate-900 tracking-tight">{vol.depart}</span>
-                  <span className="block text-[10px] font-bold text-slate-400 mt-0.5">CDG</span>
+                  <span className="block text-xl font-black text-slate-900 tracking-tight">
+                    {new Date(vol.departureAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                  <span className="block text-[10px] font-bold text-slate-400 mt-0.5 uppercase">{vol.departureCity}</span>
                 </div>
 
-                {/* Trajet indicateur visuel */}
                 <div className="flex-1 flex flex-col items-center mx-6 relative">
-                  <span className="text-[10px] font-bold text-slate-400 mb-1">{vol.duree}</span>
-                  
-                  {/* Ligne & points */}
+                  <span className="text-[10px] font-bold text-slate-400 mb-1">Direct</span>
                   <div className="w-full h-0.5 bg-slate-200 relative flex items-center justify-center">
-                    {vol.isDirect ? (
-                      <div className="bg-indigo-600 p-0.5 rounded-full text-white transform rotate-90 text-[10px] absolute z-10">
-                        🛫
-                      </div>
-                    ) : (
-                      <>
-                        {/* Point d'escale rouge */}
-                        <div className="w-2 h-2 rounded-full bg-rose-500 border border-white absolute left-1/2 -translate-x-1/2"></div>
-                        <div className="bg-slate-400 p-0.5 rounded-full text-white transform rotate-90 text-[8px] absolute right-4">
-                          🛫
-                        </div>
-                      </>
-                    )}
+                    <div className="bg-indigo-600 p-0.5 rounded-full text-white transform rotate-90 text-[10px] absolute z-10 transition-transform hover:scale-125">
+                      🛫
+                    </div>
                   </div>
-
-                  <span className={`text-[9px] font-black mt-1 uppercase ${vol.isDirect ? 'text-emerald-600' : 'text-rose-500 text-center leading-tight'}`}>
-                    {vol.isDirect ? 'Direct' : vol.escales}
+                  <span className="text-[9px] font-black mt-1 uppercase text-emerald-600 tracking-tighter">
+                    Sans escale
                   </span>
                 </div>
 
-                {/* Arrivée */}
                 <div className="text-center sm:text-right">
-                  <span className="block text-xl font-black text-slate-900 tracking-tight">{vol.arrivee}</span>
-                  <span className="block text-[10px] font-bold text-slate-400 mt-0.5">HND</span>
+                  <span className="block text-xl font-black text-slate-900 tracking-tight">
+                    {new Date(vol.arrivalAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                  <span className="block text-[10px] font-bold text-slate-400 mt-0.5 uppercase">{vol.destination}</span>
                 </div>
               </div>
 
-              {/* Séparateur vertical pour écrans larges */}
+              {/* Séparateur vertical */}
               <div className="hidden sm:block h-12 w-px bg-slate-100 mx-2"></div>
 
-              {/* Bloc Droit : Tarif & Bouton de sélection */}
+              {/* Bloc Droit : Tarif & Bouton */}
               <div className="text-center sm:text-right space-y-1.5 min-w-[120px]">
-                <span className="block text-2xl font-black text-indigo-600 tracking-tight">{vol.prix}</span>
-                <button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2 px-4 rounded-xl shadow-3xs cursor-pointer transition-all">
-                  Sélectionner
+                <span className="block text-2xl font-black text-indigo-600 tracking-tight">{(vol.price || 0).toLocaleString()}€</span>
+                <button
+                  onClick={() => handleBooking(vol)}
+                  className="w-full bg-slate-900 hover:bg-black text-white font-black text-[10px] py-2.5 px-4 rounded-xl shadow-lg shadow-slate-200 cursor-pointer transition-all tracking-widest uppercase"
+                >
+                  RÉSERVER
                 </button>
-                <span className={`block text-[10px] text-slate-400 font-bold ${vol.customMentionStyle || ''}`}>
-                  {vol.mention}
+                <span className="block text-[10px] text-slate-400 font-bold uppercase tracking-tighter">
+                  Bagage inclus
                 </span>
               </div>
             </div>

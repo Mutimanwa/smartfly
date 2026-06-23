@@ -1,24 +1,37 @@
-export default function AdminDashboard() {
-  // --- Données simulées pour le tableau de bord ---
-  
-  const kpis = [
-    { title: "Chiffre d'Affaires Mensuel", value: "142,500 €", trend: "+12.5% ↗", trendColor: "text-emerald-500", icon: "💶", iconBg: "bg-indigo-50 text-indigo-600" },
-    { title: "Réservations Actives", value: "842", trend: "+4.2% ↗", trendColor: "text-emerald-500", icon: "📅", iconBg: "bg-emerald-50 text-emerald-600" },
-    { title: "Nouveaux Clients", value: "124", trend: "+28% ↗", trendColor: "text-rose-500", icon: "👥", iconBg: "bg-rose-50 text-rose-600" },
-    { title: "Taux d'Occupation", value: "92%", trend: "-2.1% ↘", trendColor: "text-slate-500", icon: "🛏️", iconBg: "bg-slate-50 text-slate-600" }
-  ];
+import { useEffect, useState } from 'react';
+import { api } from '../../services/api.js';
 
+export default function AdminDashboard() {
+  // --- Données du tableau de bord (chargées via API) ---
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Chargement des statistiques au montage du composant
+  useEffect(() => {
+    let mounted = true;
+    api.get('/stats/admin')
+      .then(data => {
+        if (!mounted) return;
+        setStats(data);
+      })
+      .catch(err => {
+        if (!mounted) return;
+        setError(err?.message || "Erreur lors de la récupération des stats");
+      })
+      .finally(() => {
+        if (!mounted) return;
+        setLoading(false);
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  // Données de secours ou mocks restants si besoin
   const alertes = [
     { id: 1, title: "AF1240 – Paris (CDG)", desc: "Départ imminent (45 min)", status: "URGENT", color: "border-rose-500", icon: "✈️" },
     { id: 2, title: "Ritz Carlton – Dubaï", desc: "Check-in : 5 clients (Aujourd'hui)", status: "OK", color: "border-emerald-500", icon: "🛏️" },
     { id: 3, title: "QR004 – Doha", desc: "Arrivée prévue à 18h30", status: "NONE", color: "border-indigo-500", icon: "✈️" },
     { id: 4, title: "Circuit Safari – Kenya", desc: "Briefing guide J-1", status: "NONE", color: "border-indigo-500", icon: "🗺️" }
-  ];
-
-  const reservations = [
-    { client: "Alice Martin", type: "VOL", typeIcon: "✈️", typeColor: "bg-indigo-50 text-indigo-600", dest: "New York (JFK)", montant: "2,450 €", statut: "Payé", statutColor: "bg-emerald-50 text-emerald-600" },
-    { client: "Marc Lefebvre", type: "HÔTEL", typeIcon: "🛏️", typeColor: "bg-rose-50 text-rose-600", dest: "Maldives (Male)", montant: "5,120 €", statut: "En attente", statutColor: "bg-blue-50 text-blue-600" },
-    { client: "Sophie Morel", type: "VOL", typeIcon: "✈️", typeColor: "bg-indigo-50 text-indigo-600", dest: "Tokyo (NRT)", montant: "1,890 €", statut: "Annulé", statutColor: "bg-rose-50 text-rose-600" }
   ];
 
   const vipClients = [
@@ -27,9 +40,16 @@ export default function AdminDashboard() {
     { name: "Bruce Wayne", role: "Membre Platinum depuis 2018", pts: "45.0k pts", status: "Actif" }
   ];
 
+  if (loading) return <div className="p-8 text-slate-400 font-bold">Chargement du Dashboard...</div>;
+  if (error) return <div className="p-8 text-rose-500 font-bold">{error}</div>;
+
+  // Extraction des données de l'API avec valeurs par défaut
+  const kpis = stats?.kpis || [];
+  const reservations = stats?.latestReservations || [];
+
   return (
     <div className="space-y-6 animate-fade-in p-6">
-      
+
       {/* 1. LIGNE DES KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {kpis.map((kpi, idx) => (
@@ -52,7 +72,7 @@ export default function AdminDashboard() {
 
       {/* 2. GRILLE CENTRALE : Graphique & Alertes */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         {/* Évolution des Ventes (Graphique simulé) */}
         <div className="lg:col-span-2 bg-white border border-slate-100 rounded-2xl shadow-sm p-6 flex flex-col">
           <div className="flex justify-between items-center mb-6">
@@ -62,16 +82,16 @@ export default function AdminDashboard() {
             </div>
             <span className="px-3 py-1 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-lg">Derniers 6 mois</span>
           </div>
-          
+
           {/* Zone de graphique avec courbe SVG stylisée */}
           <div className="flex-1 w-full flex flex-col justify-end relative h-48 border-b border-slate-100 pb-2">
             <svg viewBox="0 0 500 150" className="w-full h-full preserve-3d overflow-visible" preserveAspectRatio="none">
-              <path 
-                d="M 0,120 C 100,110 150,70 250,90 C 350,110 400,20 480,40" 
-                fill="none" 
-                stroke="#4F46E5" 
-                strokeWidth="4" 
-                strokeLinecap="round" 
+              <path
+                d="M 0,120 C 100,110 150,70 250,90 C 350,110 400,20 480,40"
+                fill="none"
+                stroke="#4F46E5"
+                strokeWidth="4"
+                strokeLinecap="round"
               />
               <circle cx="150" cy="85" r="4" fill="#4F46E5" className="shadow-sm" />
               <circle cx="400" cy="50" r="4" fill="#4F46E5" className="shadow-sm" />
@@ -113,7 +133,7 @@ export default function AdminDashboard() {
 
       {/* 3. GRILLE BASSE : Réservations & VIPs */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         {/* Dernières Réservations */}
         <div className="lg:col-span-2 bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden">
           <div className="p-6 border-b border-slate-50 flex justify-between items-center">

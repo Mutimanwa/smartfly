@@ -1,35 +1,36 @@
-
+import { useEffect, useState } from 'react';
+import { api } from '../../services/api';
 
 export default function MesVoyages() {
-  const voyages = [
-    {
-      destination: 'Tokyo, Japon',
-      dates: '15 Oct - 25 Oct 2024',
-      status: 'Confirmé',
-      statusColor: 'bg-emerald-500',
-      vol: 'Vol AF274 | Air France • Premium Eco',
-      hotel: 'Park Hyatt Tokyo',
-      img: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=400&q=80'
-    },
-    {
-      destination: 'Santorin, Grèce',
-      dates: '04 Juil - 11 Juil 2024',
-      status: 'En attente',
-      statusColor: 'bg-rose-500',
-      vol: 'Vol AE412 | Aegean Airlines • Business',
-      hotel: 'Canaves Oia Luxury Suites',
-      img: 'https://images.unsplash.com/photo-1613395877344-13d4a8e8d4a3?auto=format&fit=crop&w=400&q=80'
-    },
-    {
-      destination: 'New York, USA',
-      dates: '12 Mai - 19 Mai 2024',
-      status: 'Terminé',
-      statusColor: 'bg-slate-400',
-      vol: 'Vol DL012 | Delta Airlines • Eco',
-      hotel: 'The Standard, High Line',
-      img: 'https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?auto=format&fit=crop&w=400&q=80'
-    }
-  ];
+  const [reservations, setReservations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  /**
+   * Chargement de l'historique des voyages
+   */
+  useEffect(() => {
+    let mounted = true;
+    api.get('/reservations/me')
+      .then(data => {
+        if (!mounted) return;
+        setReservations(data);
+      })
+      .catch(err => {
+        if (!mounted) return;
+        setError(err?.message || "Erreur lors du chargement de vos voyages");
+      })
+      .finally(() => {
+        if (!mounted) return;
+        setLoading(false);
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  if (loading) return <div className="p-8 text-slate-400 font-bold font-sans">Récupération de vos souvenirs et départs...</div>;
+  if (error) return <div className="p-8 text-rose-500 font-bold font-sans">{error}</div>;
+
+  const totalSpent = reservations.reduce((sum, r) => sum + (r.total || 0), 0);
 
   return (
     <div className="p-6 bg-slate-50 min-h-screen">
@@ -48,29 +49,69 @@ export default function MesVoyages() {
         </div>
       </div>
 
-      {/* Cartes de Voyages */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        {voyages.map((v, i) => (
-          <div key={i} className="bg-white rounded-2xl overflow-hidden border border-slate-200">
-            <div className="h-48 relative">
-              <img src={v.img} alt={v.destination} className="w-full h-full object-cover" />
-              <span className={`absolute top-3 right-3 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5 ${v.statusColor}`}>
-                <span className="w-2 h-2 bg-white rounded-full"></span> {v.status}
+      {/* Cartes de Voyages (Données réelles) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+        {reservations.map((res) => (
+          <div key={res._id} className="bg-white rounded-[32px] overflow-hidden border border-slate-200 shadow-sm transition-all hover:shadow-xl hover:shadow-indigo-500/5 group">
+            <div className="h-52 relative overflow-hidden">
+              <img
+                src={res.sejour?.image || 'https://images.unsplash.com/photo-1436491865332-7a61a109c05e?auto=format&fit=crop&w=800&q=80'}
+                alt={res.sejour?.title || res.vol?.destination}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              />
+              <span className={`absolute top-4 right-4 text-white text-[9px] font-black px-3 py-1.5 rounded-full flex items-center gap-2 uppercase tracking-widest shadow-lg ${res.status === 'confirmed' ? 'bg-emerald-500' : res.status === 'pending' ? 'bg-amber-500' : 'bg-rose-500'
+                }`}>
+                <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span> {res.status}
               </span>
             </div>
-            <div className="p-5">
-              <h2 className="text-xl font-black text-slate-900">{v.destination}</h2>
-              <p className="text-slate-400 text-sm mb-4">{v.dates}</p>
-              <div className="space-y-3 mb-6 text-sm">
-                <p className="flex items-center gap-2 text-slate-700">✈️ {v.vol}</p>
-                <p className="flex items-center gap-2 text-slate-700">🏨 {v.hotel}</p>
+            <div className="p-6">
+              <h2 className="text-xl font-black text-slate-900 tracking-tight leading-tight">
+                {res.sejour?.title || res.vol?.destination}
+              </h2>
+              <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest mt-1">
+                {new Date(res.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+              </p>
+
+              <div className="my-6 space-y-4 pt-5 border-t border-slate-50">
+                {res.vol && (
+                  <div className="flex items-center gap-3">
+                    <span className="text-indigo-500">✈️</span>
+                    <div>
+                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">VOL {res.vol.flightNumber}</p>
+                      <p className="text-xs font-bold text-slate-700">{res.vol.departureCity} ➞ {res.vol.destination}</p>
+                    </div>
+                  </div>
+                )}
+                {res.sejour && (
+                  <div className="flex items-center gap-3">
+                    <span className="text-emerald-500">🏨</span>
+                    <div>
+                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">HÉBERGEMENT</p>
+                      <p className="text-xs font-bold text-slate-700">{res.sejour.location}</p>
+                    </div>
+                  </div>
+                )}
               </div>
-              <button className="w-full py-2.5 border border-slate-200 rounded-xl font-bold text-sm hover:bg-slate-50">
-                {i === 2 ? 'Revoir le voyage 🕒' : 'Voir détails →'}
-              </button>
+
+              <div className="flex items-center justify-between pt-5 border-t border-slate-50 mt-5">
+                <span className="text-lg font-black text-slate-900">{(res.total || 0).toLocaleString()}€</span>
+                <button
+                  onClick={() => navigate(`/client/voyages/detail?id=${res._id}`)}
+                  className="bg-slate-900 text-white font-black text-[9px] tracking-widest px-6 py-3 rounded-2xl hover:bg-black transition-all cursor-pointer"
+                >
+                  DÉTAILS
+                </button>
+              </div>
             </div>
           </div>
         ))}
+        {reservations.length === 0 && (
+          <div className="col-span-full bg-white border-2 border-dashed border-slate-100 rounded-[40px] p-20 text-center space-y-4">
+            <div className="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mx-auto text-indigo-600">🗺️</div>
+            <h3 className="text-lg font-black text-slate-950">Pas encore de voyage ?</h3>
+            <p className="text-sm font-semibold text-slate-400 max-w-xs mx-auto italic">Il est temps de commencer votre prochaine aventure avec SmartFly.</p>
+          </div>
+        )}
       </div>
 
       {/* Footer sections */}

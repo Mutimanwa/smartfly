@@ -25,6 +25,9 @@ import Confirmation from './pages/clients/Confirmation';
 import Sidebar from './components/shared/Sidebar';
 import AuthLayout from './layouts/AuthLayout';
 import ParametresClient from './pages/clients/Parametre';
+import Reservation from './pages/clients/Reservation';
+import Paiement from './pages/clients/Paiement';
+import DetailVoyage from './pages/clients/DetailVoyage';
 import AjouterVol from './pages/admin/AjouterVol';
 import AjouterSejour from './pages/admin/AjouterSejour';
 import MesVoyages from './pages/clients/MesVoyages';
@@ -81,8 +84,11 @@ export default function App() {
                <Route path="vols" element={<VolsDisponibles />} />
                <Route path="sejours" element={<SejoursClient />} />
                <Route path="voyages" element={<MesVoyages />} />
+               <Route path="voyages/detail" element={<DetailVoyage />} />
+               <Route path="reservation" element={<Reservation />} />
+               <Route path="paiement" element={<Paiement />} />
                <Route path="confirmation" element={<Confirmation />} />
-               <Route path="parametres" element={<ParametresClient /> } />
+               <Route path="parametres" element={<ParametresClient />} />
             </Route>
 
             {/* Redirection globale si la route n'existe pas (404) */}

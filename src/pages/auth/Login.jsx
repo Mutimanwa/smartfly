@@ -9,9 +9,13 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
 
+  /**
+   * Gère la soumission du formulaire de connexion
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Validation locale simple
     const newErrors = {}
     if (!email) newErrors.email = "L'adresse email est requise.";
     if (!password) newErrors.password = "Le mot de passe est requis.";
@@ -21,21 +25,34 @@ export default function Login() {
     }
 
     try {
-      const res = await (await import('../../services/api.js')).api.post('/auth/login', { email, password })
+      // Import dynamique du service API
+      const { api } = await import('../../services/api.js')
+      
+      // Appel vers l'endpoint de connexion
+      const res = await api.post('/auth/login', { email, password })
+      
       if (!res?.token) {
         setErrors({ form: 'Réponse API invalide.' })
         return
       }
+
+      // Stockage du token JWT dans le localStorage pour les appels futurs
       localStorage.setItem('token', res.token)
 
-      // Décision simple : récupérer le role via decode (JWT) sans dépendance
+      // Décodage manuel du JWT pour récupérer le rôle de l'utilisateur
+      // (Évite une dépendance externe comme jwt-decode pour un usage simple)
       const payloadPart = res.token.split('.')[1]
       const payloadJson = atob(payloadPart.replace(/-/g, '+').replace(/_/g, '/'))
       const payload = JSON.parse(decodeURIComponent(payloadJson.split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')))
 
-      if (payload?.role === 'admin') navigate('/admin/dashboard')
-      else navigate('/client/dashboard')
+      // Redirection selon le rôle
+      if (payload?.role === 'admin') {
+        navigate('/admin/dashboard')
+      } else {
+        navigate('/client/dashboard')
+      }
     } catch (err) {
+      // Affichage de l'erreur retournée par l'API
       setErrors({ form: err?.message || "Connexion impossible." })
     }
   };
@@ -51,10 +68,6 @@ export default function Login() {
           Planifiez votre prochaine aventure en un clic.
         </p>
       </div>
-
-
-
-
 
       {/* Formulaire Principal */}
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">

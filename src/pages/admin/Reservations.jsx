@@ -1,18 +1,54 @@
-
+import { useEffect, useState } from 'react';
+import { api } from '../../services/api';
 
 export default function Reservations() {
-  // Données factices calquées sur la maquette
-  const reservations = [
-    { id: '#VC-2024-089', client: 'Jean Dupont', initiales: 'JD', type: 'vol', destination: 'Paris → Tokyo (HND)', date: '12 Oct 2024', statut: 'Confirme' },
-    { id: '#VC-2024-090', client: 'Alice Martin', initiales: 'AM', type: 'hotel', destination: 'Grand Hotel Amalfi Coast', date: '15 Oct 2024', statut: 'En attente' },
-    { id: '#VC-2024-091', client: 'Marc Bertrand', initiales: 'MB', type: 'vol', destination: 'New York → Paris (CDG)', date: '18 Oct 2024', statut: 'Confirme' },
-    { id: '#VC-2024-092', client: 'Sophie Lambert', initiales: 'SL', type: 'hotel', destination: 'The Ritz-Carlton Bali', date: '22 Oct 2024', statut: 'Annule' },
-    { id: '#VC-2024-093', client: 'Robert Lebrun', initiales: 'RL', type: 'vol', destination: 'London → Geneva', date: '25 Oct 2024', statut: 'En attente' }
-  ];
+  // --- États pour les données de l'API ---
+  const [reservations, setReservations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  /**
+   * Chargement initial des réservations
+   */
+  useEffect(() => {
+    let mounted = true;
+    api.get('/reservations/admin')
+      .then(data => {
+        if (!mounted) return;
+        setReservations(Array.isArray(data) ? data : []);
+      })
+      .catch(err => {
+        if (!mounted) return;
+        setError(err?.message || "Erreur lors du chargement des réservations");
+      })
+      .finally(() => {
+        if (!mounted) return;
+        setLoading(false);
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  /**
+   * Met à jour le statut d'une réservation (Confirme, En attente, Annule)
+   */
+  const updateStatus = async (id, newStatus) => {
+    try {
+      await api.patch(`/reservations/${id}/status`, { status: newStatus });
+      // Mise à jour locale de l'état
+      setReservations(prev => prev.map(res =>
+        res._id === id ? { ...res, status: newStatus } : res
+      ));
+    } catch (err) {
+      alert("Erreur lors de la mise à jour du statut : " + err.message);
+    }
+  };
+
+  if (loading) return <div className="p-8 text-slate-400 font-bold font-sans">Chargement des dossiers...</div>;
+  if (error) return <div className="p-8 text-rose-500 font-bold font-sans">{error}</div>;
 
   return (
     <div className="p-6 bg-slate-50/50 min-h-screen font-sans">
-      
+
       {/* EN-TÊTE DE PAGE */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
@@ -29,7 +65,7 @@ export default function Reservations() {
 
       {/* 1. BLOC DE CARTES KPI (GRILLE) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-        
+
         {/* KPI : Total Réservations */}
         <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between">
@@ -93,7 +129,7 @@ export default function Reservations() {
 
       {/* 2. FILTRES ET ACTIONS BARRE */}
       <div className="bg-white border border-slate-200/80 rounded-2xl p-4 mb-6 shadow-2xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        
+
         {/* Filtres de Catégories / Statuts */}
         <div className="flex flex-wrap items-center gap-2">
           <button className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold py-2 px-3 rounded-lg flex items-center gap-1.5 cursor-pointer">
@@ -104,9 +140,9 @@ export default function Reservations() {
           <button className="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold py-2 px-3.5 rounded-lg cursor-pointer">Confirmés</button>
           <button className="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold py-2 px-3.5 rounded-lg cursor-pointer">En attente</button>
           <button className="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold py-2 px-3.5 rounded-lg cursor-pointer">Annulés</button>
-          
+
           <div className="h-5 w-px bg-slate-200 mx-1 hidden sm:block"></div>
-          
+
           {/* Segmenté Types (Vols / Hôtels) */}
           <button className="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold py-2 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
             ✈ Vols
@@ -144,22 +180,25 @@ export default function Reservations() {
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs font-bold text-slate-700">
               {reservations.map((item, index) => (
-                <tr key={index} className="hover:bg-slate-50/40 transition-colors">
+                <tr key={item._id || index} className="hover:bg-slate-50/40 transition-colors">
                   {/* ID */}
                   <td className="py-4 px-6 text-center font-extrabold text-indigo-600 whitespace-nowrap">
-                    {item.id}
+                    #{String(item._id || '').slice(-6).toUpperCase()}
                   </td>
-                  
+
                   {/* Client */}
                   <td className="py-4 px-6 whitespace-nowrap">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-[10px] font-black flex items-center justify-center shadow-2xs">
-                        {item.initiales}
+                      <div className="w-8 h-8 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-[10px] font-black flex items-center justify-center shadow-2xs uppercase">
+                        {(item.user?.nom || 'U').slice(0, 1)}{(item.user?.prenom || 'N').slice(0, 1)}
                       </div>
-                      <span className="font-extrabold text-slate-900">{item.client}</span>
+                      <div className="flex flex-col">
+                        <span className="font-extrabold text-slate-900">{item.user?.nom} {item.user?.prenom}</span>
+                        <span className="text-[10px] text-slate-400">{item.user?.email}</span>
+                      </div>
                     </div>
                   </td>
-                  
+
                   {/* Type Icon */}
                   <td className="py-4 px-6 text-center text-base">
                     {item.type === 'vol' ? (
@@ -168,44 +207,40 @@ export default function Reservations() {
                       <span className="text-emerald-500" title="Hôtel">🏨</span>
                     )}
                   </td>
-                  
+
                   {/* Destination */}
                   <td className="py-4 px-6 text-slate-800 font-semibold whitespace-nowrap">
-                    {item.destination}
+                    {item.type === 'vol'
+                      ? `${item.volId?.origin || '??'} → ${item.volId?.destination || '??'}`
+                      : (item.sejourId?.title || 'Séjour')}
                   </td>
-                  
+
                   {/* Date */}
                   <td className="py-4 px-6 text-slate-500 font-bold whitespace-nowrap">
-                    {item.date}
+                    {new Date(item.createdAt).toLocaleDateString('fr-FR')}
                   </td>
-                  
+
                   {/* Statut Badge */}
                   <td className="py-4 px-6 text-center whitespace-nowrap">
-                    {item.statut === 'Confirme' && (
-                      <span className="inline-block bg-emerald-50 text-emerald-600 border border-emerald-100 px-3 py-1 rounded-full text-[10px] font-black">
-                        Confirmé
-                      </span>
-                    )}
-                    {item.statut === 'En attente' && (
-                      <span className="inline-block bg-indigo-50 text-indigo-500 border border-indigo-100 px-3 py-1 rounded-full text-[10px] font-black">
-                        En attente
-                      </span>
-                    )}
-                    {item.statut === 'Annule' && (
-                      <span className="inline-block bg-rose-50 text-rose-500 border border-rose-100 px-3 py-1 rounded-full text-[10px] font-black">
-                        Annulé
-                      </span>
-                    )}
+                    <select
+                      value={item.status}
+                      onChange={(e) => updateStatus(item._id, e.target.value)}
+                      className={`px-3 py-1 rounded-full text-[10px] font-black appearance-none text-center cursor-pointer focus:outline-none transition-colors ${item.status === 'Confirme' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
+                          item.status === 'Annule' ? 'bg-rose-50 text-rose-500 border border-rose-100' :
+                            'bg-indigo-50 text-indigo-500 border border-indigo-100'
+                        }`}
+                    >
+                      <option value="En attente">En attente</option>
+                      <option value="Confirme">Confirmé</option>
+                      <option value="Annule">Annulé</option>
+                    </select>
                   </td>
-                  
+
                   {/* Actions Buttons */}
                   <td className="py-4 px-6 text-center whitespace-nowrap">
                     <div className="flex items-center justify-center gap-2">
                       <button className="border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-[11px] py-1.5 px-3 rounded-lg inline-flex items-center gap-1 transition-all shadow-3xs cursor-pointer">
                         👁 Voir
-                      </button>
-                      <button className="border border-slate-200 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 text-slate-700 font-bold text-[11px] py-1.5 px-3 rounded-lg inline-flex items-center gap-1 transition-all shadow-3xs cursor-pointer">
-                        ✏ Modifier
                       </button>
                     </div>
                   </td>
@@ -218,7 +253,7 @@ export default function Reservations() {
         {/* PIED DE TABLE : PAGINATION */}
         <div className="bg-white border-t border-slate-100 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <span className="text-[11px] font-bold text-slate-400">Affichage 1–5 sur 1,284 résultats</span>
-          
+
           <div className="flex items-center justify-end gap-1">
             <button className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-slate-50 cursor-pointer">‹</button>
             <button className="w-8 h-8 rounded-lg bg-indigo-600 text-white font-black text-xs flex items-center justify-center shadow-3xs">1</button>
