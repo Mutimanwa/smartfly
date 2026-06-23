@@ -1,4 +1,5 @@
-import React from 'react';
+import { useEffect, useState } from 'react'
+import { api } from '../../services/api'
 
 export default function AdminVols() {
   // --- Données simulées pour les KPIs ---
@@ -26,24 +27,32 @@ export default function AdminVols() {
     }
   ];
 
-  // --- Données pour le tableau des vols ---
-  const flights = [
-    { 
-      id: "AF274", dest: "Tokyo HND", country: "Japan", airline: "Air France", 
-      logo: "AF", time: "10:30 — 16:45", delayInfo: "À l'heure", delayColor: "text-emerald-500", 
-      gate: "C-12", status: "À l'heure", statusClass: "bg-emerald-50 text-emerald-600 border border-emerald-100" 
-    },
-    { 
-      id: "EK074", dest: "Dubai DXB", country: "UAE", airline: "Emirates", 
-      logo: "EK", time: "11:15 — 20:30", delayInfo: "+45 min", delayColor: "text-rose-500", 
-      gate: "F-08", status: "En retard", statusClass: "bg-rose-50 text-rose-600 border border-rose-100" 
-    },
-    { 
-      id: "JL001", dest: "New York JFK", country: "USA", airline: "JAL", 
-      logo: "JL", time: "13:40 — 22:15", delayInfo: "Prévu", delayColor: "text-indigo-500", 
-      gate: "A-45", status: "Embarquement", statusClass: "bg-indigo-50 text-indigo-600 border border-indigo-100" 
-    }
-  ];
+  // --- Vols chargés depuis l'API ---
+  const [flights, setFlights] = useState([])
+
+  useEffect(() => {
+    let mounted = true
+    api.get('/vols')
+      .then(data => {
+        if (!mounted) return
+        const mapped = (data || []).map(v => ({
+          id: v.flightNumber || v._id,
+          dest: v.destination || '',
+          country: v.destination || '',
+          airline: v.airline || '',
+          logo: (v.airline || '').slice(0,2).toUpperCase(),
+          time: v.departureAt && v.arrivalAt ? `${new Date(v.departureAt).toLocaleTimeString()} — ${new Date(v.arrivalAt).toLocaleTimeString()}` : '',
+          delayInfo: v.status || '',
+          delayColor: v.status && String(v.status).toLowerCase().includes('delay') ? 'text-rose-500' : 'text-emerald-500',
+          gate: v.gate || '-',
+          status: v.status || 'unknown',
+          statusClass: v.status && String(v.status).toLowerCase().includes('delay') ? 'bg-rose-50 text-rose-600 border border-rose-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-100'
+        }))
+        setFlights(mapped)
+      })
+      .catch(() => setFlights([]))
+    return () => { mounted = false }
+  }, [])
 
   // --- Données pour les prochains départs ---
   const upcoming = [
@@ -202,7 +211,7 @@ export default function AdminVols() {
               {upcoming.map((item, i) => (
                 <div key={i} className="relative pl-6">
                   {/* Point sur la timeline */}
-                  <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-indigo-600 ring-4 ring-white"></div>
+                  <div className="absolute -left-1.25 top-1.5 w-2 h-2 rounded-full bg-indigo-600 ring-4 ring-white"></div>
                   
                   <div className="flex justify-between items-start gap-4">
                     <div>

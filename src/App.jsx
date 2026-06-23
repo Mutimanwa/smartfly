@@ -21,7 +21,6 @@ import AdminParametres from './pages/admin/Parametres';
 import ClientDashboard from './pages/clients/Dashboard';
 import VolsDisponibles from './pages/clients/VolsDisponible';
 import SejoursClient from './pages/clients/SejoursClient';
-import Paiement from './pages/clients/Paiement';
 import Confirmation from './pages/clients/Confirmation';
 import Sidebar from './components/shared/Sidebar';
 import AuthLayout from './layouts/AuthLayout';
