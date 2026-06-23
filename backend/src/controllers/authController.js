@@ -19,11 +19,11 @@ export const register = async (req, res, next) => {
 export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body
-    if (!email || !password) return res.status(400).json({ message: 'Missing fields' })
+    if (!email || !password) return res.status(400).json({ message: 'Tous les chants sont necessaire' })
     const user = await User.findOne({ email })
-    if (!user) return res.status(401).json({ message: 'Invalid credentials' })
+    if (!user) return res.status(401).json({ message: 'Indentifiant incorects' })
     const ok = await bcrypt.compare(password, user.password)
-    if (!ok) return res.status(401).json({ message: 'Invalid credentials' })
+    if (!ok) return res.status(401).json({ message: 'Indentifiant incorects' })
     const token = jwt.sign({ id: user._id, role: user.role }, JWT_SECRET, { expiresIn: '7d' })
     res.json({ token })
   } catch (err) { next(err) }

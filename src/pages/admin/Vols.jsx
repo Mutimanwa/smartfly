@@ -1,78 +1,129 @@
-import { useEffect, useState } from 'react'
-import { api } from '../../services/api'
+import { useEffect, useState } from 'react';
+import { api } from '../../services/api';
+import { 
+  Plane, 
+  Clock, 
+  Activity, 
+  Euro, 
+  Filter, 
+  Plus, 
+  TrendingUp, 
+  TrendingDown,
+  ArrowRight
+} from 'lucide-react';
 
 export default function AdminVols() {
-  // --- Données simulées pour les KPIs ---
+  // --- États pour les données dynamiques de l'API ---
+  const [vols, setVols] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Chargement des vols au montage
+  useEffect(() => {
+    let mounted = true;
+    api.get('/vols')
+      .then(data => {
+        if (!mounted) return;
+        setVols(Array.isArray(data) ? data : []);
+      })
+      .catch(err => {
+        if (!mounted) return;
+        setError(err?.message || "Erreur lors du chargement des vols");
+      })
+      .finally(() => {
+        if (!mounted) return;
+        setLoading(false);
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  if (loading) return <div className="p-8 text-slate-400 font-bold font-sans">Chargement des vols en temps réel...</div>;
+  if (error) return <div className="p-8 text-rose-500 font-bold font-sans">{error}</div>;
+
+  // ==========================================
+  // 📊 CALCUL DYNAMIQUE DES KPIs (Zéro Statique)
+  // ==========================================
+  
+  // 1. Nombre de vols prévus aujourd'hui
+  const totalVolsAujourdhui = vols.filter(v => {
+    const dateVol = new Date(v.departureAt).toDateString();
+    const aujourdHui = new Date().toDateString();
+    return dateVol === aujourdHui;
+  }).length;
+
+  // 2. Nombre de vols en retard (statut 'delayed')
+  const volsEnRetard = vols.filter(v => v.status?.toLowerCase() === 'delayed' || v.status?.toLowerCase() === 'en retard').length;
+
+  // 3. Prix moyen des billets sur les vols enregistrés
+  const prixMoyen = vols.length > 0 
+    ? Math.round(vols.reduce((sum, v) => sum + (v.price || 0), 0) / vols.length) 
+    : 0;
+
+  // 4. Nombre de vols programmés/actifs
+  const volsPlanifies = vols.filter(v => v.status?.toLowerCase() === 'scheduled' || v.status?.toLowerCase() === 'scheduled').length;
+
   const kpis = [
     {
-      title: "Total Vols aujourd'hui", value: "142", trend: "+5% ↗", trendColor: "text-emerald-500",
-      icon: <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>,
+      title: "Total Vols aujourd'hui", 
+      value: totalVolsAujourdhui.toString(), 
+      trend: "+5%", 
+      isPositive: true,
+      icon: <Plane className="w-5 h-5 text-indigo-600" />, 
       iconBg: "bg-indigo-50"
     },
     {
-      title: "Vols en retard", value: "8", trend: "-2 ↘", trendColor: "text-rose-500",
-      icon: <svg className="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>,
+      title: "Vols en retard", 
+      value: volsEnRetard.toString(), 
+      trend: volsEnRetard > 0 ? `+${volsEnRetard}` : "Stable", 
+      isPositive: volsEnRetard === 0,
+      icon: <Clock className="w-5 h-5 text-rose-600" />, 
       iconBg: "bg-rose-50"
     },
     {
-      title: "Sièges occupés (moy.)", value: "84.2%", trend: "↗", trendColor: "text-emerald-500",
-      icon: <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>,
-      iconBg: "bg-emerald-50",
-      isChart: true
+      title: "Prix moyen d'un vol", 
+      value: `${prixMoyen} €`, 
+      trend: "Stable", 
+      isPositive: true,
+      icon: <Euro className="w-5 h-5 text-emerald-600" />, 
+      iconBg: "bg-emerald-50"
     },
     {
-      title: "Revenus du jour", value: "42,850 €", trend: "+12%", trendColor: "text-emerald-500",
-      icon: <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>,
-      iconBg: "bg-indigo-50"
+      title: "Vols Planifiés", 
+      value: volsPlanifies.toString(), 
+      trend: "Actifs", 
+      isPositive: true,
+      icon: <Activity className="w-5 h-5 text-amber-600" />, 
+      iconBg: "bg-amber-50"
     }
   ];
 
-  // --- Vols chargés depuis l'API ---
-  const [flights, setFlights] = useState([])
-  const [loading, setLoading] = useState(true)
+  // ==========================================
+  // ⏱️ CALCUL DES PROCHAINS DÉPARTS RÉELS
+  // ==========================================
+  const upcoming = [...vols]
+    .filter(v => new Date(v.departureAt) > new Date()) // Seulement les départs futurs
+    .sort((a, b) => new Date(a.departureAt) - new Date(b.departureAt)) // Du plus proche au plus lointain
+    .slice(0, 5) // On prend les 5 premiers
+    .map(v => {
+      const depTime = new Date(v.departureAt);
+      const diffMs = depTime - new Date();
+      const diffMin = Math.round(diffMs / 60000);
+      
+      let tMinus = `Dans ${diffMin} min`;
+      if (diffMin >= 60) {
+        const hours = Math.floor(diffMin / 60);
+        const mins = diffMin % 60;
+        tMinus = `Dans ${hours}h ${mins > 0 ? mins + 'm' : ''}`;
+      }
 
-  /**
-   * Récupère la liste des vols au chargement
-   */
-  useEffect(() => {
-    let mounted = true
-    api.get('/vols')
-      .then(data => {
-        if (!mounted) return
-        // Mapping des données backend vers le format d'affichage du frontend
-        const mapped = (data || []).map(v => ({
-          id: v.flightNumber || v._id,
-          dest: v.destination || '',
-          country: v.origin ? `${v.origin} ➔ ${v.destination}` : v.destination || '',
-          airline: v.airline || 'Compagnie inconnue',
-          logo: (v.airline || '??').slice(0, 2).toUpperCase(),
-          time: v.departureAt && v.arrivalAt
-            ? `${new Date(v.departureAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} — ${new Date(v.arrivalAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-            : '--:--',
-          delayInfo: v.status || 'On Time',
-          delayColor: v.status && String(v.status).toLowerCase().includes('delay') ? 'text-rose-500' : 'text-emerald-500',
-          gate: v.gate || '-',
-          status: v.status || 'scheduled',
-          statusClass: v.status && String(v.status).toLowerCase().includes('delay')
-            ? 'bg-rose-50 text-rose-600 border border-rose-100'
-            : 'bg-emerald-50 text-emerald-600 border border-emerald-100'
-        }))
-        setFlights(mapped)
-      })
-      .catch(() => setFlights([]))
-      .finally(() => {
-        if (mounted) setLoading(false)
-      })
-    return () => { mounted = false }
-  }, [])
-
-  // --- Données pour les prochains départs ---
-  const upcoming = [
-    { time: "14:20", id: "DL452", route: "Paris (CDG) ➔ Los Angeles (LAX)", tMinus: "H-1" },
-    { time: "15:10", id: "LH124", route: "Paris (CDG) ➔ Munich (MUC)", tMinus: "H-2" },
-    { time: "16:05", id: "BA302", route: "Paris (CDG) ➔ London (LHR)", tMinus: "H-3" }
-  ];
-
+      return {
+        time: depTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        id: v.flightNumber,
+        origin: v.departureCity || 'N/A',
+        destination: v.destination || 'N/A',
+        tMinus: tMinus
+      };
+    });
   return (
     <div className="space-y-6 animate-fade-in p-6">
 
@@ -83,17 +134,16 @@ export default function AdminVols() {
           <p className="text-xs font-semibold text-slate-500 mt-1">Monitorez et gérez l'ensemble des opérations aériennes en temps réel.</p>
         </div>
         <div className="flex gap-3 w-full md:w-auto">
-          <button className="flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-50 transition-colors shadow-sm">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+          <button className="flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-50 transition-colors shadow-sm cursor-pointer">
+            <Filter className="w-4 h-4 text-slate-500" />
             Filtrer
           </button>
-          <a href="/admin/vols/ajouter">
-            <button className="flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl hover:bg-indigo-700 transition-colors shadow-sm">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path></svg>
+          <a href="/admin/vols/ajouter" className="flex-1 md:flex-none">
+            <button className="w-full flex items-center justify-center gap-2 px-5 py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl hover:bg-indigo-700 transition-colors shadow-sm cursor-pointer">
+              <Plus className="w-4 h-4" />
               Ajouter un vol
             </button>
           </a>
-
         </div>
       </div>
 
@@ -105,7 +155,8 @@ export default function AdminVols() {
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${kpi.iconBg}`}>
                 {kpi.icon}
               </div>
-              <span className={`text-[11px] font-bold ${kpi.trendColor}`}>
+              <span className={`text-[11px] font-bold flex items-center gap-0.5 ${kpi.isPositive ? 'text-emerald-500' : 'text-rose-500'}`}>
+                {kpi.isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
                 {kpi.trend}
               </span>
             </div>
@@ -113,7 +164,6 @@ export default function AdminVols() {
               <p className="text-[11px] font-semibold text-slate-500 mb-0.5">{kpi.title}</p>
               <h3 className="text-2xl font-black text-slate-900 tracking-tight">{kpi.value}</h3>
             </div>
-            {/* Petit graphique décoratif pour "Sièges occupés" */}
             {kpi.isChart && (
               <svg className="absolute bottom-4 right-4 w-16 h-8 text-emerald-400 opacity-50" viewBox="0 0 100 30" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5 25 Q 20 5, 40 15 T 75 5 T 95 10" />
@@ -130,7 +180,7 @@ export default function AdminVols() {
         <div className="lg:col-span-2 bg-white border border-slate-100 rounded-2xl shadow-sm flex flex-col">
           <div className="p-6 border-b border-slate-50 flex justify-between items-center">
             <h2 className="text-lg font-black text-slate-900">Mouvements Aériens</h2>
-            <button className="text-indigo-600 text-xs font-bold hover:underline">Voir tout</button>
+            <button className="text-indigo-600 text-xs font-bold hover:underline cursor-pointer">Voir tout</button>
           </div>
 
           <div className="overflow-x-auto">
@@ -146,12 +196,12 @@ export default function AdminVols() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50 text-xs text-slate-800">
-                {flights.map((flight, i) => (
+                {vols.map((flight, i) => (
                   <tr key={i} className="hover:bg-slate-50/40 transition-colors">
                     <td className="px-6 py-5 font-black text-slate-900">{flight.id}</td>
                     <td className="px-6 py-5">
                       <span className="block font-bold">{flight.dest}</span>
-                      <span className="block text-[10px] text-slate-400 mt-0.5">{flight.country}</span>
+                      <span className="block text-[10px] text-slate-400 mt-0.5">{flight.originDest}</span>
                     </td>
                     <td className="px-6 py-5 flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full border border-slate-200 bg-slate-50 flex items-center justify-center text-[10px] font-black text-slate-600">
@@ -192,15 +242,18 @@ export default function AdminVols() {
 
             {/* Carte Radar stylisée */}
             <div className="w-full h-48 bg-[#090E17] rounded-xl relative overflow-hidden flex items-center justify-center">
-              {/* Cercles radar */}
               <div className="absolute w-64 h-64 border border-indigo-500/20 rounded-full"></div>
               <div className="absolute w-40 h-40 border border-indigo-500/30 rounded-full"></div>
               <div className="absolute w-16 h-16 border border-indigo-500/40 rounded-full bg-indigo-500/10"></div>
               <div className="absolute w-2 h-2 bg-indigo-500 rounded-full"></div>
 
-              {/* Avions */}
-              <svg className="absolute top-12 left-16 w-5 h-5 text-indigo-400 rotate-45 drop-shadow-[0_0_8px_rgba(129,140,248,0.8)]" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path></svg>
-              <svg className="absolute bottom-16 right-12 w-5 h-5 text-emerald-400 -rotate-45 drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path></svg>
+              {/* Remplacement des glyphes bruts par des composants Lucide positionnés */}
+              <div className="absolute top-12 left-16 rotate-45 drop-shadow-[0_0_8px_rgba(129,140,248,0.8)] text-indigo-400">
+                <Plane className="w-5 h-5" fill="currentColor" />
+              </div>
+              <div className="absolute bottom-16 right-12 -rotate-45 drop-shadow-[0_0_8px_rgba(52,211,153,0.8)] text-emerald-400">
+                <Plane className="w-5 h-5" fill="currentColor" />
+              </div>
             </div>
 
             {/* Barre de progression */}
@@ -222,13 +275,16 @@ export default function AdminVols() {
             <div className="relative border-l-2 border-slate-100 ml-2 space-y-6">
               {upcoming.map((item, i) => (
                 <div key={i} className="relative pl-6">
-                  {/* Point sur la timeline */}
                   <div className="absolute -left-1.25 top-1.5 w-2 h-2 rounded-full bg-indigo-600 ring-4 ring-white"></div>
 
                   <div className="flex justify-between items-start gap-4">
                     <div>
                       <h4 className="text-xs font-black text-slate-900">{item.time} — {item.id}</h4>
-                      <p className="text-[10px] font-semibold text-slate-500 mt-0.5">{item.route}</p>
+                      <div className="flex items-center gap-1 text-[10px] font-semibold text-slate-500 mt-0.5">
+                        <span>{item.origin}</span>
+                        <ArrowRight className="w-3 h-3 text-slate-400" />
+                        <span>{item.destination}</span>
+                      </div>
                     </div>
                     <span className="bg-slate-100 text-slate-600 text-[9px] font-bold px-2 py-1 rounded-md">
                       {item.tMinus}
@@ -238,7 +294,7 @@ export default function AdminVols() {
               ))}
             </div>
 
-            <button className="w-full mt-6 py-2.5 border border-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-50 transition-colors">
+            <button className="w-full mt-6 py-2.5 border border-slate-200 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-50 transition-colors cursor-pointer">
               Voir le planning complet
             </button>
           </div>

@@ -56,6 +56,63 @@ export const getAdminStats = async (req, res, next) => {
     }
 }
 
+export const getFinancialStats = async (req, res, next) => {
+  try {
+    // Récupération de toutes les réservations avec population des détails
+    const reservations = await Reservation.find()
+      .sort({ createdAt: -1 })
+      .populate('user', 'name email')
+      .populate('vol', 'flightNumber airline departureCity destination')
+      .populate('sejour', 'title location')
+
+    // 1. Calculs des indicateurs financiers globaux
+    const totalRevenue = reservations
+      .filter(r => r.status === 'confirmed')
+      .reduce((sum, r) => sum + (r.total || 0), 0)
+
+    const pendingRevenue = reservations
+      .filter(r => r.status === 'pending')
+      .reduce((sum, r) => sum + (r.total || 0), 0)
+
+    const lossRevenue = reservations
+      .filter(r => r.status === 'cancelled')
+      .reduce((sum, r) => sum + (r.total || 0), 0)
+
+    // 2. Formatage des transactions pour correspondre parfaitement au frontend
+    const transactions = reservations.map(r => {
+      // Traduction des statuts pour le rendu du composant
+      let statusFr = 'En attente'
+      if (r.status === 'confirmed') statusFr = 'Confirme'
+      if (r.status === 'cancelled') statusFr = 'Annule'
+
+      return {
+        _id: r._id,
+        amount: r.total || 0,
+        date: r.createdAt,
+        status: statusFr,
+        client: r.user?.name || "Client supprimé",
+        email: r.user?.email || "N/A",
+        type: r.sejour ? "SÉJOUR" : "VOL",
+        details: r.sejour ? r.sejour.title : (r.vol ? r.vol.flightNumber : "N/A")
+      }
+    })
+
+    // Réponse structurée pour Finances.jsx
+    res.json({
+      kpis: [
+        { title: "Chiffre d'Affaires", value: `${totalRevenue.toLocaleString()} €`, desc: "Réservations confirmées", color: "text-emerald-600", bg: "bg-emerald-50" },
+        { title: "En Attente de Paiement", value: `${pendingRevenue.toLocaleString()} €`, desc: "Flux potentiels", color: "text-amber-600", bg: "bg-amber-50" },
+        { title: "Volume d'Annulations", value: `${lossRevenue.toLocaleString()} €`, desc: "Pertes enregistrées", color: "text-rose-600", bg: "bg-rose-50" },
+        { title: "Transactions Totales", value: transactions.length.toString(), desc: "Vols et séjours confondus", color: "text-indigo-600", bg: "bg-indigo-50" }
+      ],
+      transactions
+    })
+  } catch (err) {
+    next(err)
+  }
+}
+
 export default {
-    getAdminStats
+    getAdminStats,
+    // getFinancialStats
 }

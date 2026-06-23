@@ -10,31 +10,30 @@ export default function AdminFinances() {
   /**
    * Chargement des données financières
    */
-  useEffect(() => {
-    let mounted = true;
+useEffect(() => {
+  let mounted = true;
 
-    const fetchData = async () => {
-      try {
-        const [statsData, transData] = await Promise.all([
-          api.get('/stats/admin'),
-          api.get('/reservations/admin')
-        ]);
+  const fetchFinancialData = async () => {
+    try {
+      // Appel direct à notre nouvel endpoint consolidé
+      const data = await api.get('/stats/finances');
 
-        if (!mounted) return;
-        setStats(statsData);
-        setTransactions(transData);
-      } catch (err) {
-        if (!mounted) return;
-        setError(err?.message || "Erreur lors du chargement des données financières");
-      } finally {
-        if (!mounted) return;
-        setLoading(false);
-      }
-    };
+      if (!mounted) return;
+      // data contient à la fois les { kpis, transactions } calculés dynamiquement
+      setStats(data.kpis);
+      setTransactions(data.transactions);
+    } catch (err) {
+      if (!mounted) return;
+      setError(err?.message || "Erreur lors du chargement des données financières");
+    } finally {
+      if (!mounted) return;
+      setLoading(false);
+    }
+  };
 
-    fetchData();
-    return () => { mounted = false; };
-  }, []);
+  fetchFinancialData();
+  return () => { mounted = false; };
+}, []);
 
   if (loading) return <div className="p-8 text-slate-400 font-bold font-sans">Analyse des flux en cours...</div>;
   if (error) return <div className="p-8 text-rose-500 font-bold font-sans">{error}</div>;

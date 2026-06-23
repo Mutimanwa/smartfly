@@ -1,5 +1,42 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../services/api.js';
+import { 
+  Banknote, 
+  Calendar, 
+  Users, 
+  Bed, 
+  Plane, 
+  Map, 
+  TrendingUp, 
+  TrendingDown, 
+  Award,
+  Clock,
+  CheckCircle2,
+  AlertCircle
+} from 'lucide-react';
+
+/**
+ * Fonction utilitaire de mapping pour remplacer dynamiquement les émojis 
+ * envoyés par l'API backend par des icônes épurées de Lucide React.
+ */
+const renderIcon = (iconName, className = "w-5 h-5") => {
+  switch (iconName) {
+    case '💶':
+      return <Banknote className={className} />;
+    case '📅':
+      return <Calendar className={className} />;
+    case '👥':
+      return <Users className={className} />;
+    case '🛏️':
+      return <Bed className={className} />;
+    case '✈️':
+      return <Plane className={className} />;
+    case '🗺️':
+      return <Map className={className} />;
+    default:
+      return <AlertCircle className={className} />;
+  }
+};
 
 export default function AdminDashboard() {
   // --- Données du tableau de bord (chargées via API) ---
@@ -26,7 +63,7 @@ export default function AdminDashboard() {
     return () => { mounted = false; };
   }, []);
 
-  // Données de secours ou mocks restants si besoin
+  // Remplacement des émojis par des chaînes repères pour les icônes Lucide
   const alertes = [
     { id: 1, title: "AF1240 – Paris (CDG)", desc: "Départ imminent (45 min)", status: "URGENT", color: "border-rose-500", icon: "✈️" },
     { id: 2, title: "Ritz Carlton – Dubaï", desc: "Check-in : 5 clients (Aujourd'hui)", status: "OK", color: "border-emerald-500", icon: "🛏️" },
@@ -40,52 +77,84 @@ export default function AdminDashboard() {
     { name: "Bruce Wayne", role: "Membre Platinum depuis 2018", pts: "45.0k pts", status: "Actif" }
   ];
 
-  if (loading) return <div className="p-8 text-slate-400 font-bold">Chargement du Dashboard...</div>;
-  if (error) return <div className="p-8 text-rose-500 font-bold">{error}</div>;
+  if (loading) {
+    return (
+      <div className="p-8 flex items-center gap-3 text-slate-400 font-bold font-sans animate-pulse">
+        <svg className="animate-spin h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24">
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+        </svg>
+        Chargement du Dashboard Administrateur...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 m-6 bg-rose-50 border border-rose-100 text-rose-700 rounded-xl font-semibold text-sm flex items-center gap-2">
+        <AlertCircle className="w-5 h-5 text-rose-500" />
+        <span>{error}</span>
+      </div>
+    );
+  }
 
   // Extraction des données de l'API avec valeurs par défaut
   const kpis = stats?.kpis || [];
-  const reservations = stats?.latestReservations || [];
+  const latestReservations = stats?.latestReservations || [];
 
   return (
-    <div className="space-y-6 animate-fade-in p-6">
+    <div className="space-y-6 animate-fade-in p-6 bg-slate-50/50 min-h-screen">
+      
+      {/* En-tête de page de gestion */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-2">
+        <div>
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Vue d'ensemble</h1>
+          <p className="text-xs font-semibold text-slate-400">Pilotez l'activité globale et les réservations de SmartFly.</p>
+        </div>
+      </div>
 
       {/* 1. LIGNE DES KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {kpis.map((kpi, idx) => (
-          <div key={idx} className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between h-32">
-            <div className="flex justify-between items-start">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl ${kpi.iconBg}`}>
-                {kpi.icon}
+        {kpis.map((kpi, idx) => {
+          const isTrendPositive = !kpi.trend.includes('-');
+          return (
+            <div key={idx} className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between h-32 hover:shadow-md transition-all duration-200">
+              <div className="flex justify-between items-start">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${kpi.iconBg}`}>
+                  {renderIcon(kpi.icon, "w-5 h-5")}
+                </div>
+                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 ${
+                  isTrendPositive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
+                }`}>
+                  {isTrendPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                  {kpi.trend.replace(' ↗', '').replace(' ↘', '')}
+                </span>
               </div>
-              <span className={`text-xs font-bold ${kpi.trendColor}`}>
-                {kpi.trend}
-              </span>
+              <div>
+                <p className="text-[11px] font-bold text-slate-400 mt-2 uppercase tracking-wider">{kpi.title}</p>
+                <h3 className="text-2xl font-black text-slate-900 tracking-tight">{kpi.value}</h3>
+              </div>
             </div>
-            <div>
-              <p className="text-[11px] font-bold text-slate-400 mt-2">{kpi.title}</p>
-              <h3 className="text-2xl font-black text-slate-900 tracking-tight">{kpi.value}</h3>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* 2. GRILLE CENTRALE : Graphique & Alertes */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        {/* Évolution des Ventes (Graphique simulé) */}
+        {/* Évolution des Ventes */}
         <div className="lg:col-span-2 bg-white border border-slate-100 rounded-2xl shadow-sm p-6 flex flex-col">
           <div className="flex justify-between items-center mb-6">
             <div>
               <h2 className="text-lg font-black text-slate-900">Évolution des Ventes</h2>
               <p className="text-xs font-semibold text-slate-400">Performances sur les 6 derniers mois</p>
             </div>
-            <span className="px-3 py-1 bg-slate-100 text-slate-600 text-[10px] font-bold rounded-lg">Derniers 6 mois</span>
+            <span className="px-3 py-1 bg-slate-50 text-slate-500 text-[10px] font-bold rounded-lg border border-slate-100">Semestre Actuel</span>
           </div>
 
-          {/* Zone de graphique avec courbe SVG stylisée */}
-          <div className="flex-1 w-full flex flex-col justify-end relative h-48 border-b border-slate-100 pb-2">
-            <svg viewBox="0 0 500 150" className="w-full h-full preserve-3d overflow-visible" preserveAspectRatio="none">
+          {/* Zone de graphique SVG fluide */}
+          <div className="flex-1 w-full flex flex-col justify-end relative h-48 border-b border-slate-100 pb-2 min-h-[190px]">
+            <svg viewBox="0 0 500 150" className="w-full h-full overflow-visible" preserveAspectRatio="none">
               <path
                 d="M 0,120 C 100,110 150,70 250,90 C 350,110 400,20 480,40"
                 fill="none"
@@ -93,8 +162,8 @@ export default function AdminDashboard() {
                 strokeWidth="4"
                 strokeLinecap="round"
               />
-              <circle cx="150" cy="85" r="4" fill="#4F46E5" className="shadow-sm" />
-              <circle cx="400" cy="50" r="4" fill="#4F46E5" className="shadow-sm" />
+              <circle cx="150" cy="85" r="5" fill="#4F46E5" className="ring-4 ring-indigo-100" />
+              <circle cx="400" cy="50" r="5" fill="#4F46E5" className="ring-4 ring-indigo-100" />
             </svg>
             <div className="absolute bottom-0 w-full flex justify-between text-[10px] font-bold text-slate-400 pt-2 translate-y-full">
               <span>Jan</span><span>Fév</span><span>Mar</span><span>Avr</span><span>Mai</span><span>Juin</span>
@@ -104,89 +173,92 @@ export default function AdminDashboard() {
 
         {/* Vols & Séjours Critiques */}
         <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-6 flex flex-col">
-          <h2 className="text-lg font-black text-slate-900 mb-5">Vols &amp; Séjours Critiques</h2>
-          <div className="space-y-4 flex-1">
+          <h2 className="text-lg font-black text-slate-900 mb-4">Vols &amp; Séjours Critiques</h2>
+          <div className="space-y-3.5 flex-1 overflow-y-auto max-h-[260px] pr-1">
             {alertes.map((alerte) => (
-              <div key={alerte.id} className={`bg-slate-50 border-l-4 ${alerte.color} p-3 rounded-r-xl flex items-center justify-between`}>
-                <div className="flex items-center gap-3">
-                  <span className="text-lg">{alerte.icon}</span>
-                  <div>
-                    <h4 className="text-xs font-black text-slate-900">{alerte.title}</h4>
-                    <p className="text-[10px] text-slate-500 font-semibold">{alerte.desc}</p>
-                  </div>
+              <div key={alerte.id} className={`p-3 bg-slate-50/60 border-l-4 rounded-r-xl border-y border-r border-slate-100 flex items-start gap-3 ${alerte.color}`}>
+                <div className="p-2 bg-white border border-slate-100 text-slate-700 rounded-lg shadow-sm shrink-0">
+                  {renderIcon(alerte.icon, "w-4 h-4 text-slate-600")}
                 </div>
-                {alerte.status === "URGENT" && (
-                  <span className="bg-rose-600 text-white text-[9px] font-black px-2 py-1 rounded-md uppercase">Urgent</span>
-                )}
-                {alerte.status === "OK" && (
-                  <span className="text-emerald-500 text-lg">✓</span>
-                )}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="text-xs font-bold text-slate-900 truncate">{alerte.title}</h4>
+                    {alerte.status === "URGENT" && (
+                      <span className="bg-rose-50 text-rose-600 px-1.5 py-0.5 rounded text-[8px] font-black tracking-wider uppercase flex items-center gap-0.5 shrink-0 animate-pulse">
+                        <Clock className="w-2 h-2" /> Urgent
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[10px] font-medium text-slate-400 truncate mt-0.5">{alerte.desc}</p>
+                </div>
               </div>
             ))}
           </div>
-          <button className="w-full mt-4 py-2 border border-slate-200 text-indigo-600 font-bold text-xs rounded-xl hover:bg-slate-50 transition-colors">
-            Voir tout le planning
-          </button>
         </div>
-
       </div>
 
-      {/* 3. GRILLE BASSE : Réservations & VIPs */}
+      {/* 3. LIGNE DU BAS : Dernières Réservations & Clients VIP */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        {/* Dernières Réservations */}
-        <div className="lg:col-span-2 bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-slate-50 flex justify-between items-center">
-            <h2 className="text-lg font-black text-slate-900">Dernières Réservations</h2>
-            <button className="text-indigo-600 text-xs font-bold hover:underline">Tout voir ➔</button>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-50/50 border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                  <th className="px-6 py-3">Client</th>
-                  <th className="px-6 py-3">Type</th>
-                  <th className="px-6 py-3">Destination</th>
-                  <th className="px-6 py-3">Montant</th>
-                  <th className="px-6 py-3">Statut</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-50 text-xs text-slate-700">
-                {reservations.map((res, i) => (
-                  <tr key={i} className="hover:bg-slate-50/30 transition-colors">
-                    <td className="px-6 py-4 flex items-center gap-3">
-                      <div className="w-8 h-8 bg-slate-200 rounded-full flex-shrink-0" />
-                      <span className="font-black text-slate-900">{res.client}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-md text-[10px] font-black uppercase flex items-center w-fit gap-1 ${res.typeColor}`}>
-                        {res.typeIcon} {res.type}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 font-semibold">{res.dest}</td>
-                    <td className="px-6 py-4 font-black">{res.montant}</td>
-                    <td className="px-6 py-4">
-                      <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${res.statutColor}`}>
-                        {res.statut}
-                      </span>
-                    </td>
+        
+        {/* Module Dernières Réservations Dynamiques */}
+        <div className="lg:col-span-2 bg-white border border-slate-100 rounded-2xl shadow-sm p-6 flex flex-col">
+          <h2 className="text-lg font-black text-slate-900 mb-4">Dernières Réservations</h2>
+          <div className="flex-1 overflow-x-auto">
+            {latestReservations.length === 0 ? (
+              <p className="text-xs text-slate-400 font-semibold py-4">Aucune réservation récente disponible.</p>
+            ) : (
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    <th className="pb-3">Client</th>
+                    <th className="pb-3">Type / Destination</th>
+                    <th className="pb-3 text-right">Montant</th>
+                    <th className="pb-3 text-right">Statut</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-50 text-xs">
+                  {latestReservations.map((res, i) => (
+                    <tr key={i} className="hover:bg-slate-50/40 transition-colors">
+                      <td className="py-3.5 font-bold text-slate-800">{res.client}</td>
+                      <td className="py-3.5">
+                        <div className="flex items-center gap-2">
+                          <span className={`p-1.5 rounded-lg text-[10px] font-bold flex items-center justify-center ${res.typeColor}`}>
+                            {renderIcon(res.typeIcon, "w-3.5 h-3.5")}
+                          </span>
+                          <span className="font-semibold text-slate-600">{res.dest}</span>
+                        </div>
+                      </td>
+                      <td className="py-3.5 text-right font-black text-slate-900">{res.price}</td>
+                      <td className="py-3.5 text-right">
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide ${
+                          res.status === 'confirmed' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                        }`}>
+                          {res.status === 'confirmed' ? <CheckCircle2 className="w-2.5 h-2.5" /> : <Clock className="w-2.5 h-2.5" />}
+                          {res.status === 'confirmed' ? 'Confirmé' : 'En attente'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
 
-        {/* Clients VIP */}
+        {/* Module Clients VIP */}
         <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-6 flex flex-col">
           <h2 className="text-lg font-black text-slate-900 mb-5">Clients VIP</h2>
-          <div className="space-y-5 flex-1">
+          <div className="space-y-4.5 flex-1">
             {vipClients.map((vip, i) => (
-              <div key={i} className="flex items-center justify-between">
+              <div key={i} className="flex items-center justify-between border-b border-slate-50 pb-3 last:border-none last:pb-0">
                 <div className="flex items-center gap-3">
                   <div className="relative">
-                    <div className="w-10 h-10 bg-slate-200 rounded-full" />
-                    <span className="absolute -bottom-1 -right-1 bg-indigo-600 text-white text-[8px] w-4 h-4 flex items-center justify-center rounded-full border-2 border-white">★</span>
+                    <div className="w-9 h-9 bg-slate-100 border border-slate-200 rounded-full flex items-center justify-center text-slate-500 font-bold text-xs uppercase">
+                      {vip.name.split(' ').map(n => n[0]).join('')}
+                    </div>
+                    <span className="absolute -bottom-1 -right-1 bg-indigo-600 text-white border border-white rounded-full p-0.5 shadow-sm">
+                      <Award className="w-2.5 h-2.5" />
+                    </span>
                   </div>
                   <div>
                     <h4 className="text-xs font-black text-slate-900">{vip.name}</h4>
@@ -195,17 +267,20 @@ export default function AdminDashboard() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs font-black text-indigo-600">{vip.pts}</p>
-                  <p className="text-[9px] text-emerald-500 font-bold">Statut : {vip.status}</p>
+                  <span className="inline-block text-[9px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded font-bold">
+                    {vip.status}
+                  </span>
                 </div>
               </div>
             ))}
           </div>
-          <button className="w-full mt-6 py-2.5 bg-slate-100 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-200 transition-colors">
-            Consulter le fichier clients
+          <button className="w-full mt-5 py-2.5 bg-slate-50 border border-slate-100 hover:bg-slate-100/70 text-slate-700 text-xs font-bold rounded-xl transition-all cursor-pointer">
+            Voir tous les clients
           </button>
         </div>
 
       </div>
+
     </div>
   );
 }

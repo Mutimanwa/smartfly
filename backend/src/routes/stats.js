@@ -6,5 +6,5 @@ const router = express.Router()
 
 // Route pour les statistiques du dashboard (réservé aux admins)
 router.get('/admin', authenticate, authorize(['admin']), statsController.getAdminStats)
-
+// router.get('/finances', authenticate, authorize(['admin']), getFinancialStats)
 export default router
