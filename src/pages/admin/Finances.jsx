@@ -1,4 +1,4 @@
-import React from 'react';
+
 
 export default function AdminFinances() {
   // --- Données simulées pour les KPIs ---

@@ -9,24 +9,34 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Petite validation rapide locale
-    const newErrors = {};
+
+    const newErrors = {}
     if (!email) newErrors.email = "L'adresse email est requise.";
     if (!password) newErrors.password = "Le mot de passe est requis.";
-    
     if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
+      setErrors(newErrors)
+      return
     }
 
-    // Simulation de redirection selon le profil
-    if (email.includes('admin')) {
-      navigate('/admin/dashboard');
-    } else {
-      navigate('/client/dashboard');
+    try {
+      const res = await (await import('../../services/api.js')).api.post('/auth/login', { email, password })
+      if (!res?.token) {
+        setErrors({ form: 'Réponse API invalide.' })
+        return
+      }
+      localStorage.setItem('token', res.token)
+
+      // Décision simple : récupérer le role via decode (JWT) sans dépendance
+      const payloadPart = res.token.split('.')[1]
+      const payloadJson = atob(payloadPart.replace(/-/g, '+').replace(/_/g, '/'))
+      const payload = JSON.parse(decodeURIComponent(payloadJson.split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')))
+
+      if (payload?.role === 'admin') navigate('/admin/dashboard')
+      else navigate('/client/dashboard')
+    } catch (err) {
+      setErrors({ form: err?.message || "Connexion impossible." })
     }
   };
 

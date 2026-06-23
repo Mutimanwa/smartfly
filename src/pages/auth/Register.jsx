@@ -24,11 +24,10 @@ export default function Register() {
     if (errors[id]) setErrors((prev) => ({ ...prev, [id]: '' }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const newErrors = {};
 
-    // Validations de base
     if (!formData.name.trim()) newErrors.name = "Le nom complet est requis.";
     if (!formData.email.trim()) newErrors.email = "L'adresse email est requise.";
     if (formData.password.length < 6) newErrors.password = "Le mot de passe doit contenir au moins 6 caractères.";
@@ -44,8 +43,16 @@ export default function Register() {
       return;
     }
 
-    // Simulation d'une inscription réussie -> Redirection vers l'espace client
-    navigate('/client/dashboard');
+    try {
+      await (await import('../../services/api.js')).api.post('/auth/register', {
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+      })
+      navigate('/auth/login')
+    } catch (err) {
+      setErrors({ form: err?.message || "Inscription impossible." })
+    }
   };
 
   return (

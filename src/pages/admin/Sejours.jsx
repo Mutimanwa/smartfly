@@ -1,4 +1,4 @@
-import React from 'react';
+
 
 export default function AdminSejours() {
   // --- Données simulées pour les KPIs ---

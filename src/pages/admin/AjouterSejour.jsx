@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 export default function AjouterSejour() {
   const [starRating, setStarRating] = useState(4); // Valeur par défaut basée sur la maquette (4 pleines, 1 vide)

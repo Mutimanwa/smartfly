@@ -1,4 +1,4 @@
-import React from 'react';
+
 
 export default function Reservations() {
   // Données factices calquées sur la maquette

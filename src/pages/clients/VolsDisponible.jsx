@@ -1,5 +1,3 @@
-import React from 'react';
-
 export default function VolsDisponibles() {
   // Liste des vols calquée sur la maquette "vols disponible_2.png"
   const vols = [
