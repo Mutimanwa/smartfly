@@ -2,6 +2,7 @@
 
 ## Backend - Implémentation progressive
 1. [x] Analyse backend existant (routes: auth, vols; modèles: User/Vol/Sejour/Reservation; middleware auth non branché).
+
 2. [ ] Sécuriser l’API vols : protection JWT/roles sur les endpoints admin.
 3. [x] Étendre le backend avec Sejour (controllers + routes + wiring dans index).
 
