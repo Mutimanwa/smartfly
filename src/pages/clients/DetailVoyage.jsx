@@ -153,15 +153,15 @@ export default function DetailVoyage() {
                         <div className="space-y-3">
                             <div className="flex justify-between text-xs font-bold">
                                 <span className="opacity-60">PRIX HT</span>
-                                <span>{(reservation.total * 0.8).toLocaleString()}€</span>
+                                <span>{((reservation?.total || 0) * 0.8).toLocaleString()}€</span>
                             </div>
                             <div className="flex justify-between text-xs font-bold">
                                 <span className="opacity-60">TAXES (20%)</span>
-                                <span>{(reservation.total * 0.2).toLocaleString()}€</span>
+                                <span>{((reservation?.total || 0) * 0.2).toLocaleString()}€</span>
                             </div>
                             <div className="pt-4 border-t border-white/10 flex justify-between items-baseline">
                                 <span className="text-xs font-black">TOTAL TTC</span>
-                                <span className="text-3xl font-black">{reservation.total.toLocaleString()}€</span>
+                                <span className="text-3xl font-black">{(reservation?.total || 0).toLocaleString()}€</span>
                             </div>
                         </div>
                         <div className="bg-white/10 p-4 rounded-2xl border border-white/5">

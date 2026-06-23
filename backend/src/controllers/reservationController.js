@@ -101,10 +101,21 @@ export const updateReservationStatus = async (req, res, next) => {
   }
 }
 
+export const getReservationById = async (req, res, next) => {
+  try {
+    const reservation = await Reservation.findById(req.params.id)
+      .populate('vol')
+      .populate('sejour')
+    if (!reservation) return res.status(404).json({ message: 'Réservation introuvable' })
+    res.json(reservation)
+  } catch (err) { next(err) }
+}
+
 export default {
   createReservation,
   listMyReservations,
   listAllReservations,
-  updateReservationStatus
+  updateReservationStatus,
+  getReservationById
 }
 

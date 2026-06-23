@@ -11,6 +11,7 @@ router.get('/me', authenticate, authorize(['client']), reservationController.lis
 // Admin
 router.get('/admin', authenticate, authorize(['admin']), reservationController.listAllReservations)
 router.patch('/:id/status', authenticate, authorize(['admin']), reservationController.updateReservationStatus)
+router.get('/:id', authenticate, reservationController.getReservationById)
 
 export default router
 

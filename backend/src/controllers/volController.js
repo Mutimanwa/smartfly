@@ -17,4 +17,12 @@ export const createVol = async (req, res, next) => {
   } catch (err) { next(err) }
 }
 
-export default { listVols, createVol }
+export const getVolById = async (req, res, next) => {
+  try {
+    const vol = await Vol.findById(req.params.id)
+    if (!vol) return res.status(404).json({ message: 'Vol introuvable' })
+    res.json(vol)
+  } catch (err) { next(err) }
+}
+
+export default { listVols, createVol, getVolById }

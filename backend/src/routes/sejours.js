@@ -6,6 +6,7 @@ const router = express.Router()
 
 // Côté client : lister les séjours disponibles
 router.get('/', sejourController.listSejours)
+router.get('/:id', sejourController.getSejourById)
 
 // Côté admin : lister tout
 router.get('/admin', authenticate, authorize(['admin']), sejourController.listAllSejours)

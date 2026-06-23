@@ -65,11 +65,20 @@ export const setAvailability = async (req, res, next) => {
   }
 }
 
+export const getSejourById = async (req, res, next) => {
+  try {
+    const sejour = await Sejour.findById(req.params.id)
+    if (!sejour) return res.status(404).json({ message: 'Séjour introuvable' })
+    res.json(sejour)
+  } catch (err) { next(err) }
+}
+
 export default {
   listSejours,
   listAllSejours,
   createSejour,
   updateSejour,
-  setAvailability
+  setAvailability,
+  getSejourById
 }
 

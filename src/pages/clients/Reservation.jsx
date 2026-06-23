@@ -46,7 +46,8 @@ export default function Reservation() {
 
     const calculateTotal = () => {
         if (!item) return 0;
-        let total = item.price * passengers.length;
+        const basePrice = item.price || 0;
+        let total = basePrice * passengers.length;
         if (options.baggage) total += 50 * passengers.length;
         if (options.insurance) total += 30 * passengers.length;
         return total;
@@ -55,7 +56,7 @@ export default function Reservation() {
     const handleSubmit = (e) => {
         e.preventDefault();
         // On passe les infos au composant de paiement via state ou URL
-        navigate(`/client/paiement?type=${item.type}&id=${item._id}&total=${calculateTotal()}`);
+        navigate(`/client/paiement?type=${item?.type}&id=${item?._id}&total=${calculateTotal()}`);
     };
 
     if (loading) return <div className="p-8 text-slate-400 font-bold font-sans">Préparation de votre dossier...</div>;
@@ -191,17 +192,17 @@ export default function Reservation() {
                         <div className="p-6 space-y-6">
                             <div>
                                 <h3 className="text-lg font-black text-slate-900 tracking-tight leading-tight">
-                                    {item.title || `${item.departureCity} ➞ ${item.destination}`}
+                                    {item.title || `${item.departureCity || ''} ➞ ${item.destination || ''}`}
                                 </h3>
                                 <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase">
-                                    {item.location || item.flightNumber}
+                                    {item.location || item.flightNumber || ''}
                                 </p>
                             </div>
 
                             <div className="space-y-4 pt-6 border-t border-slate-50">
                                 <div className="flex justify-between text-xs font-bold">
                                     <span className="text-slate-400 uppercase tracking-tighter">Prix de base</span>
-                                    <span className="text-slate-900">{item.price.toLocaleString()}€</span>
+                                    <span className="text-slate-900">{(item.price || 0).toLocaleString()}€</span>
                                 </div>
                                 <div className="flex justify-between text-xs font-bold">
                                     <span className="text-slate-400 uppercase tracking-tighter">Voyageurs</span>

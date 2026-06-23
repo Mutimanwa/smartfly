@@ -3,8 +3,9 @@ import mongoose from 'mongoose'
 const volSchema = new mongoose.Schema({
   flightNumber: { type: String, required: true },
   airline: String,
-  origin: String,
-  destination: String,
+  departureCity: String, // Ville de départ
+  destination: String,   // Ville d'arrivée
+  price: { type: Number, required: true, default: 0 },
   departureAt: Date,
   arrivalAt: Date,
   gate: String,
