@@ -1,8 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 
-// LAYOUT CENTRAL
-import DashboardLayout from './layouts/DashboardLayout';
-
 // PAGES PUBLIQUES (Landing & Auth)
 import Home from './pages/leading/Home'; // Ta Leading / Landing page
 import Login from './pages/auth/Login';
@@ -21,16 +18,16 @@ import AdminParametres from './pages/admin/Parametres';
 import ClientDashboard from './pages/clients/Dashboard';
 import VolsDisponibles from './pages/clients/VolsDisponible';
 import SejoursClient from './pages/clients/SejoursClient';
-import Confirmation from './pages/clients/Confirmation';
-import Sidebar from './components/shared/Sidebar';
-import AuthLayout from './layouts/AuthLayout';
 import ParametresClient from './pages/clients/Parametre';
 import Reservation from './pages/clients/Reservation';
 import Paiement from './pages/clients/Paiement';
+import Confirmation from './pages/clients/Confirmation';
 import DetailVoyage from './pages/clients/DetailVoyage';
+import MesVoyages from './pages/clients/MesVoyages';
+import AuthLayout from './layouts/AuthLayout';
 import AjouterVol from './pages/admin/AjouterVol';
 import AjouterSejour from './pages/admin/AjouterSejour';
-import MesVoyages from './pages/clients/MesVoyages';
+import ProtectedRoute from './components/auth/ProtectedRoute';
 
 
 export default function App() {
@@ -38,60 +35,49 @@ export default function App() {
       <Router>
          <Routes>
 
-            {/* ================= ROUTES PUBLIQUES ================= */}
-
+            {/* ======================= ROUTES PUBLIQUES ======================= */}
             <Route path="/" element={<Home />} />
             <Route path='/auth' element={<AuthLayout><Outlet /></AuthLayout>}>
                <Route path="login" element={<Login />} />
                <Route path="register" element={<Register />} />
             </Route>
 
-
-            {/* ================= ESPACE ADMINISTRATION ================= */}
-            <Route
-               path="/admin"
-               element={
-                  <DashboardLayout role="admin" userProfile={{ name: "Nelson Blessing", role: "Directeur Agence" }} sidebarMenu={<Sidebar role="admin" />}>
-                     <Outlet />
-                  </DashboardLayout>
-               }
-            >
-               {/* Redirection automatique de /admin vers /admin/dashboard */}
-               <Route index element={<Navigate to="dashboard" replace />} />
-               <Route path="dashboard" element={<AdminDashboard />} />
-               <Route path="vols" element={<AdminVols />} />
-               <Route path="vols/ajouter" element={<AjouterVol />} />
-               <Route path="sejours" element={<AdminSejours />} />
-               <Route path="sejours/ajouter" element={<AjouterSejour />} />
-               <Route path="clients" element={<AdminClients />} />
-               <Route path="reservations" element={<AdminReservations />} />
-               <Route path="finances" element={<AdminFinances />} />
-               <Route path="parametres" element={<AdminParametres />} />
+            {/* =================== ESPACE ADMINISTRATION (PROTÉGÉ) =================== */}
+            <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+               <Route path="/admin">
+                  {/* Redirection automatique de /admin vers /admin/dashboard */}
+                  <Route index element={<Navigate to="dashboard" replace />} />
+                  <Route path="dashboard" element={<AdminDashboard />} />
+                  <Route path="vols" element={<AdminVols />} />
+                  <Route path="vols/ajouter" element={<AjouterVol />} />
+                  <Route path="sejours" element={<AdminSejours />} />
+                  <Route path="sejours/ajouter" element={<AjouterSejour />} />
+                  <Route path="clients" element={<AdminClients />} />
+                  <Route path="reservations" element={<AdminReservations />} />
+                  <Route path="finances" element={<AdminFinances />} />
+                  <Route path="parametres" element={<AdminParametres />} />
+               </Route>
             </Route>
 
-            {/* ================= ESPACE CLIENTS / VOYAGEURS ================= */}
-            <Route
-               path="/client"
-               element={
-                  <DashboardLayout role="client" userProfile={{ name: "Sophie Marchand", role: "Membre Premium" }} sidebarMenu={<Sidebar role="client" />}>
-                     <Outlet />
-                  </DashboardLayout>
-               }
-            >
-               {/* Redirection automatique de /client vers /client/dashboard */}
-               <Route index element={<Navigate to="dashboard" replace />} />
-               <Route path="dashboard" element={<ClientDashboard />} />
-               <Route path="vols" element={<VolsDisponibles />} />
-               <Route path="sejours" element={<SejoursClient />} />
-               <Route path="voyages" element={<MesVoyages />} />
-               <Route path="voyages/detail" element={<DetailVoyage />} />
-               <Route path="reservation" element={<Reservation />} />
-               <Route path="paiement" element={<Paiement />} />
-               <Route path="confirmation" element={<Confirmation />} />
-               <Route path="parametres" element={<ParametresClient />} />
+            {/* =================== ESPACE CLIENT (PROTÉGÉ) =================== */}
+            <Route element={<ProtectedRoute allowedRoles={['client', 'admin']} />}>
+               <Route path="/client">
+                  {/* Redirection automatique de /client vers /client/dashboard */}
+                  <Route index element={<Navigate to="dashboard" replace />} />
+                  <Route path="dashboard" element={<ClientDashboard />} />
+                  <Route path="vols" element={<VolsDisponibles />} />
+                  <Route path="sejours" element={<SejoursClient />} />
+                  <Route path="voyages" element={<MesVoyages />} />
+                  <Route path="voyages/detail" element={<DetailVoyage />} />
+                  <Route path="reservation" element={<Reservation />} />
+                  <Route path="paiement" element={<Paiement />} />
+                  <Route path="confirmation" element={<Confirmation />} />
+                  <Route path="parametres" element={<ParametresClient />} />
+               </Route>
             </Route>
 
-            {/* Redirection globale si la route n'existe pas (404) */}
+            {/* Route pour les accès non autorisés et redirection 404 */}
+            <Route path="/unauthorized" element={<h1>Accès non autorisé</h1>} />
             <Route path="*" element={<Navigate to="/" replace />} />
 
          </Routes>

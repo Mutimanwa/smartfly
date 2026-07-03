@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { jwtDecode } from 'jwt-decode'; // Installer avec : npm install jwt-decode
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
@@ -32,23 +35,20 @@ export default function Login() {
 
       // Import dynamique du service API
       const { api } = await import('../../services/api.js');
-      
+
       // Appel vers l'endpoint de connexion
       const res = await api.post('/auth/login', { email, password });
-      
+
       if (!res?.token) {
         setErrors({ form: 'Réponse API invalide. Jeton manquant.' });
         return;
       }
 
       // Stockage du token JWT dans le localStorage pour les appels futurs
-      localStorage.setItem('token', res.token);
+      login(res.token);
 
-      // Décodage manuel du JWT pour récupérer le rôle de l'utilisateur
-      const payloadPart = res.token.split('.')[1];
-      const payloadJson = atob(payloadPart.replace(/-/g, '+').replace(/_/g, '/'));
-      const payload = JSON.parse(decodeURIComponent(payloadJson.split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
-
+      // Décodage du JWT pour récupérer le rôle de l'utilisateur
+      const payload = jwtDecode(res.token);
       // Redirection selon le rôle après un très léger délai pour fluidité visuelle
       setTimeout(() => {
         if (payload?.role === 'admin') {
@@ -128,21 +128,21 @@ export default function Login() {
         {/* Options secondaires */}
         <div className="flex items-center justify-between text-xs font-semibold mt-1">
           <label className="flex items-center gap-2 text-slate-600 cursor-pointer select-none">
-            <input 
-              type="checkbox" 
+            <input
+              type="checkbox"
               disabled={isLoading}
-              className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500/20 accent-indigo-600" 
-            /> 
+              className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500/20 accent-indigo-600"
+            />
             Se souvenir de moi
           </label>
-          <a href="#" className="text-indigo-600 hover:underline transition-all"> 
-            Mot de passe oublié ? 
+          <a href="#" className="text-indigo-600 hover:underline transition-all">
+            Mot de passe oublié ?
           </a>
         </div>
 
         {/* Bouton de Soumission avec Loader intégré */}
-        <Button 
-          type="submit" 
+        <Button
+          type="submit"
           variant={isLoading ? "ghost" : "brand"}
           disabled={isLoading}
           className="w-full font-bold mt-2 shadow-lg shadow-indigo-600/10 flex items-center justify-center gap-2 relative h-12"
@@ -170,18 +170,18 @@ export default function Login() {
 
       {/* Réseaux Sociaux */}
       <div className="grid grid-cols-2 gap-3.5">
-        <button 
-          type="button" 
+        <button
+          type="button"
           onClick={() => handleSocialPlaceholder('Google')}
           className="flex items-center justify-center gap-2.5 border border-slate-200 bg-white hover:bg-slate-50 py-3 rounded-xl text-xs font-bold text-slate-700 transition-all cursor-pointer"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24">
-            <path fill="#EA4335" d="M12.24 10.285V14.4h6.887c-.648 2.41-2.519 4.114-5.136 4.114A5.76 5.76 0 0 1 8.2 12.76a5.76 5.76 0 0 1 5.79-5.76c1.474 0 2.85.54 3.92 1.492l3.07-3.07A9.92 9.92 0 0 0 13.99 2 9.96 9.96 0 0 0 4 12a9.96 9.96 0 0 0 9.99 10c5.78 0 10.01-4.06 10.01-10 0-.68-.06-1.33-.16-1.715H12.24Z"/>
+            <path fill="#EA4335" d="M12.24 10.285V14.4h6.887c-.648 2.41-2.519 4.114-5.136 4.114A5.76 5.76 0 0 1 8.2 12.76a5.76 5.76 0 0 1 5.79-5.76c1.474 0 2.85.54 3.92 1.492l3.07-3.07A9.92 9.92 0 0 0 13.99 2 9.96 9.96 0 0 0 4 12a9.96 9.96 0 0 0 9.99 10c5.78 0 10.01-4.06 10.01-10 0-.68-.06-1.33-.16-1.715H12.24Z" />
           </svg>
           Google
         </button>
-        <button 
-          type="button" 
+        <button
+          type="button"
           onClick={() => handleSocialPlaceholder('Apple')}
           className="flex items-center justify-center gap-2.5 border border-slate-200 bg-white hover:bg-slate-50 py-3 rounded-xl text-xs font-bold text-slate-700 transition-all cursor-pointer"
         >

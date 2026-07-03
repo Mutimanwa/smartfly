@@ -10,30 +10,30 @@ export default function AdminFinances() {
   /**
    * Chargement des données financières
    */
-useEffect(() => {
-  let mounted = true;
+  useEffect(() => {
+    let mounted = true;
 
-  const fetchFinancialData = async () => {
-    try {
-      // Appel direct à notre nouvel endpoint consolidé
-      const data = await api.get('/stats/finances');
+    const fetchFinancialData = async () => {
+      try {
+        // Appel direct à notre nouvel endpoint consolidé
+        const data = await api.get('/stats/financials');
 
-      if (!mounted) return;
-      // data contient à la fois les { kpis, transactions } calculés dynamiquement
-      setStats(data.kpis);
-      setTransactions(data.transactions);
-    } catch (err) {
-      if (!mounted) return;
-      setError(err?.message || "Erreur lors du chargement des données financières");
-    } finally {
-      if (!mounted) return;
-      setLoading(false);
-    }
-  };
+        if (!mounted) return;
+        // data contient à la fois les { kpis, transactions } calculés dynamiquement
+        setStats(data.kpis);
+        setTransactions(data.transactions);
+      } catch (err) {
+        if (!mounted) return;
+        setError(err?.message || "Erreur lors du chargement des données financières");
+      } finally {
+        if (!mounted) return;
+        setLoading(false);
+      }
+    };
 
-  fetchFinancialData();
-  return () => { mounted = false; };
-}, []);
+    fetchFinancialData();
+    return () => { mounted = false; };
+  }, []);
 
   if (loading) return <div className="p-8 text-slate-400 font-bold font-sans">Analyse des flux en cours...</div>;
   if (error) return <div className="p-8 text-rose-500 font-bold font-sans">{error}</div>;
@@ -74,18 +74,18 @@ useEffect(() => {
 
       {/* 2. CARTES KPIs (Données issues de statsController) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats?.kpis.map((kpi, idx) => (
+        {stats?.map((kpi) => (
           <div key={idx} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col justify-between p-5">
             <div className="flex justify-between items-start">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${kpi.iconBg}`}>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${kpi.bg}`}>
                 {kpi.icon}
               </div>
-              <span className={`text-[11px] font-bold ${kpi.trendColor}`}>
+              <span className={`text-[11px] font-bold ${kpi.color}`}>
                 {kpi.trend}
               </span>
             </div>
             <div className="mt-4">
-              <p className="text-[11px] font-bold text-slate-400">{kpi.title}</p>
+              <p className="text-[11px] font-bold text-slate-400">{kpi.desc}</p>
               <h3 className="text-xl font-black text-slate-900 mt-1">{kpi.value}</h3>
             </div>
           </div>
@@ -151,13 +151,13 @@ useEffect(() => {
             <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
               {transactions.map((tr) => (
                 <tr key={tr._id} className="hover:bg-slate-50/40 transition-colors">
-                  <td className="px-6 py-5 font-black text-indigo-600">#{tr._id.slice(-6).toUpperCase()}</td>
+                  <td className="px-6 py-5 font-black text-indigo-600">#{tr._id?.slice(-6).toUpperCase()}</td>
                   <td className="px-6 py-5 flex items-center gap-3">
                     <div className="w-7 h-7 bg-slate-100 rounded-full flex items-center justify-center text-[10px] font-black text-slate-600 uppercase">
-                      {(tr.user?.nom || 'U').slice(0, 1)}
+                      {(tr.client || 'U').slice(0, 1)}
                     </div>
                     <div>
-                      <span className="font-semibold text-slate-900 block">{tr.user?.nom} {tr.user?.prenom}</span>
+                      <span className="font-semibold text-slate-900 block">{tr.client}</span>
                     </div>
                   </td>
                   <td className="px-6 py-5">
@@ -165,12 +165,12 @@ useEffect(() => {
                       {tr.type === 'vol' ? '✈️ Vol' : '🛏️ Séjour'}
                     </span>
                   </td>
-                  <td className="px-6 py-5 font-black text-slate-900">{(tr.total || 0).toLocaleString()} €</td>
-                  <td className="px-6 py-5 text-slate-500">{new Date(tr.createdAt).toLocaleDateString('fr-FR')}</td>
+                  <td className="px-6 py-5 font-black text-slate-900">{(tr.amount || 0).toLocaleString()} €</td>
+                  <td className="px-6 py-5 text-slate-500">{new Date(tr.date).toLocaleDateString('fr-FR')}</td>
                   <td className="px-6 py-5">
                     <span className={`px-2.5 py-1 rounded-full text-[9px] font-black tracking-wide ${tr.status === 'Confirme' ? 'bg-emerald-50 text-emerald-600' :
-                        tr.status === 'Annule' ? 'bg-rose-50 text-rose-600' :
-                          'bg-indigo-50 text-indigo-600'
+                      tr.status === 'Annule' ? 'bg-rose-50 text-rose-600' :
+                        'bg-indigo-50 text-indigo-600'
                       }`}>
                       {tr.status}
                     </span>
