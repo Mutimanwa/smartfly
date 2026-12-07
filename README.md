@@ -68,12 +68,26 @@ npm run dev        # Front sur http://localhost:5173
 
 ## Démonstration sans MongoDB
 
-Une API en mémoire reproduit les mêmes routes :
+Une API en mémoire reproduit les mêmes routes, sans base de données :
 ```bash
-npm run mock                              # API de démo sur :5001
-API_PROXY_TARGET=http://localhost:5001 npm run dev
+npm run mock        # terminal 1 — API de démo sur :5000
+npm run dev         # terminal 2 — application sur :5173
 ```
+Le proxy Vite pointe par défaut sur `http://localhost:5000`. Pour un autre port,
+démarrez le mock avec `MOCK_PORT=5001` puis l'application avec
+`API_PROXY_TARGET=http://localhost:5001`.
+
 Les données sont réinitialisées à chaque redémarrage. Ce mock est uniquement destiné aux démonstrations, **pas** à la production.
+
+---
+
+## Vérification de bout en bout
+
+Le parcours complet (accueil → inscription → connexion → catalogues → tunnel de
+réservation → paiement → confirmation → voyages → séjours → profil → déconnexion →
+administration → contrôle de rôle → 404) a été exécuté sur l'application réelle et
+sur l'API : **53/53 étapes réussies**. Le détail étape par étape et les anomalies
+corrigées figurent dans [VERIFICATION.md](VERIFICATION.md).
 
 ---
 
