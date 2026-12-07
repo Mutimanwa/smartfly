@@ -1,286 +1,275 @@
-import { useEffect, useState } from 'react';
-import { api } from '../../services/api.js';
-import { 
-  Banknote, 
-  Calendar, 
-  Users, 
-  Bed, 
-  Plane, 
-  Map, 
-  TrendingUp, 
-  TrendingDown, 
-  Award,
-  Clock,
-  CheckCircle2,
-  AlertCircle
-} from 'lucide-react';
+import { Link } from 'react-router-dom'
+import {
+  Wallet,
+  ClipboardList,
+  Users,
+  BedDouble,
+  Plane,
+  ArrowRight,
+  CalendarCheck,
+  TrendingUp,
+} from 'lucide-react'
+import Button from '../../components/ui/Button'
+import Badge from '../../components/ui/Badge'
+import StatCard from '../../components/shared/StatCard'
+import PageHeader from '../../components/shared/PageHeader'
+import { LoadingState, ErrorState } from '../../components/shared/StateMessage'
+import useFetch from '../../hooks/useFetch'
+import {
+  formatCurrency,
+  formatShortDate,
+  formatTime,
+  referenceOf,
+  RESERVATION_STATUS,
+} from '../../lib/format'
 
-/**
- * Fonction utilitaire de mapping pour remplacer dynamiquement les émojis 
- * envoyés par l'API backend par des icônes épurées de Lucide React.
- */
-const renderIcon = (iconName, className = "w-5 h-5") => {
-  switch (iconName) {
-    case '💶':
-      return <Banknote className={className} />;
-    case '📅':
-      return <Calendar className={className} />;
-    case '👥':
-      return <Users className={className} />;
-    case '🛏️':
-      return <Bed className={className} />;
-    case '✈️':
-      return <Plane className={className} />;
-    case '🗺️':
-      return <Map className={className} />;
-    default:
-      return <AlertCircle className={className} />;
-  }
-};
+const KPI_ICONS = {
+  Wallet,
+  ClipboardList,
+  Users,
+  BedDouble,
+}
 
 export default function AdminDashboard() {
-  // --- Données du tableau de bord (chargées via API) ---
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { data: stats, loading, error, reload } = useFetch('/stats/admin')
 
-  // Chargement des statistiques au montage du composant
-  useEffect(() => {
-    let mounted = true;
-    api.get('/stats/admin')
-      .then(data => {
-        if (!mounted) return;
-        setStats(data);
-      })
-      .catch(err => {
-        if (!mounted) return;
-        setError(err?.message || "Erreur lors de la récupération des stats");
-      })
-      .finally(() => {
-        if (!mounted) return;
-        setLoading(false);
-      });
-    return () => { mounted = false; };
-  }, []);
+  if (loading) return <LoadingState label="Chargement du tableau de bord..." />
+  if (error) return <ErrorState message={error} onRetry={reload} />
 
-  // Remplacement des émojis par des chaînes repères pour les icônes Lucide
-  const alertes = [
-    { id: 1, title: "AF1240 – Paris (CDG)", desc: "Départ imminent (45 min)", status: "URGENT", color: "border-rose-500", icon: "✈️" },
-    { id: 2, title: "Ritz Carlton – Dubaï", desc: "Check-in : 5 clients (Aujourd'hui)", status: "OK", color: "border-emerald-500", icon: "🛏️" },
-    { id: 3, title: "QR004 – Doha", desc: "Arrivée prévue à 18h30", status: "NONE", color: "border-indigo-500", icon: "✈️" },
-    { id: 4, title: "Circuit Safari – Kenya", desc: "Briefing guide J-1", status: "NONE", color: "border-indigo-500", icon: "🗺️" }
-  ];
+  const kpis = stats?.kpis || []
+  const monthly = stats?.monthlyRevenue || { labels: [], vols: [], sejours: [] }
+  const latestReservations = stats?.latestReservations || []
+  const upcomingFlights = stats?.upcomingFlights || []
 
-  const vipClients = [
-    { name: "Thomas Shelby", role: "Membre Platinum depuis 2020", pts: "12.4k pts", status: "Actif" },
-    { name: "Elena Gilbert", role: "Membre Gold depuis 2022", pts: "8.2k pts", status: "Actif" },
-    { name: "Bruce Wayne", role: "Membre Platinum depuis 2018", pts: "45.0k pts", status: "Actif" }
-  ];
-
-  if (loading) {
-    return (
-      <div className="p-8 flex items-center gap-3 text-slate-400 font-bold font-sans animate-pulse">
-        <svg className="animate-spin h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-        </svg>
-        Chargement du Dashboard Administrateur...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="p-6 m-6 bg-rose-50 border border-rose-100 text-rose-700 rounded-xl font-semibold text-sm flex items-center gap-2">
-        <AlertCircle className="w-5 h-5 text-rose-500" />
-        <span>{error}</span>
-      </div>
-    );
-  }
-
-  // Extraction des données de l'API avec valeurs par défaut
-  const kpis = stats?.kpis || [];
-  const latestReservations = stats?.latestReservations || [];
+  const maxMonthly = Math.max(
+    1,
+    ...monthly.labels.map((_, index) => (monthly.vols[index] || 0) + (monthly.sejours[index] || 0))
+  )
 
   return (
-    <div className="space-y-6 animate-fade-in p-6 bg-slate-50/50 min-h-screen">
-      
-      {/* En-tête de page de gestion */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-2">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Vue d'ensemble</h1>
-          <p className="text-xs font-semibold text-slate-400">Pilotez l'activité globale et les réservations de SmartFly.</p>
-        </div>
-      </div>
+    <div className="space-y-6 animate-fade-in">
+      <PageHeader
+        title="Vue d'ensemble"
+        subtitle="Pilotez l'activité globale et les réservations de SmartFly."
+        actions={
+          <>
+            <Link to="/admin/vols/ajouter">
+              <Button variant="brand" icon={Plane}>Ajouter un vol</Button>
+            </Link>
+            <Link to="/admin/reservations">
+              <Button variant="outline" icon={CalendarCheck}>Réservations</Button>
+            </Link>
+          </>
+        }
+      />
 
-      {/* 1. LIGNE DES KPIs */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {kpis.map((kpi, idx) => {
-          const isTrendPositive = !kpi.trend.includes('-');
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {kpis.map((kpi) => {
+          const Icon = KPI_ICONS[kpi.iconKey] || Wallet
           return (
-            <div key={idx} className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between h-32 hover:shadow-md transition-all duration-200">
-              <div className="flex justify-between items-start">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${kpi.iconBg}`}>
-                  {renderIcon(kpi.icon, "w-5 h-5")}
-                </div>
-                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 ${
-                  isTrendPositive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
-                }`}>
-                  {isTrendPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                  {kpi.trend.replace(' ↗', '').replace(' ↘', '')}
-                </span>
-              </div>
-              <div>
-                <p className="text-[11px] font-bold text-slate-400 mt-2 uppercase tracking-wider">{kpi.title}</p>
-                <h3 className="text-2xl font-black text-slate-900 tracking-tight">{kpi.value}</h3>
-              </div>
-            </div>
-          );
+            <StatCard
+              key={kpi.title}
+              title={kpi.title}
+              value={kpi.value}
+              trend={kpi.trend}
+              trendDirection={kpi.trendDirection}
+              icon={Icon}
+              iconBg={kpi.iconBg}
+            />
+          )
         })}
       </div>
 
-      {/* 2. GRILLE CENTRALE : Graphique & Alertes */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        {/* Évolution des Ventes */}
-        <div className="lg:col-span-2 bg-white border border-slate-100 rounded-2xl shadow-sm p-6 flex flex-col">
-          <div className="flex justify-between items-center mb-6">
+        <div className="lg:col-span-2 bg-white border border-slate-200/70 rounded-2xl shadow-sm p-6">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-lg font-black text-slate-900">Évolution des Ventes</h2>
-              <p className="text-xs font-semibold text-slate-400">Performances sur les 6 derniers mois</p>
+              <h2 className="text-base font-black text-slate-900">Revenus mensuels</h2>
+              <p className="text-[11px] font-semibold text-slate-400">
+                Vols et séjours sur les 6 derniers mois
+              </p>
             </div>
-            <span className="px-3 py-1 bg-slate-50 text-slate-500 text-[10px] font-bold rounded-lg border border-slate-100">Semestre Actuel</span>
-          </div>
-
-          {/* Zone de graphique SVG fluide */}
-          <div className="flex-1 w-full flex flex-col justify-end relative h-48 border-b border-slate-100 pb-2 min-h-[190px]">
-            <svg viewBox="0 0 500 150" className="w-full h-full overflow-visible" preserveAspectRatio="none">
-              <path
-                d="M 0,120 C 100,110 150,70 250,90 C 350,110 400,20 480,40"
-                fill="none"
-                stroke="#4F46E5"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-              <circle cx="150" cy="85" r="5" fill="#4F46E5" className="ring-4 ring-indigo-100" />
-              <circle cx="400" cy="50" r="5" fill="#4F46E5" className="ring-4 ring-indigo-100" />
-            </svg>
-            <div className="absolute bottom-0 w-full flex justify-between text-[10px] font-bold text-slate-400 pt-2 translate-y-full">
-              <span>Jan</span><span>Fév</span><span>Mar</span><span>Avr</span><span>Mai</span><span>Juin</span>
+            <div className="flex items-center gap-4 text-[10px] font-bold text-slate-600">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-brand" /> Vols
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" /> Séjours
+              </span>
             </div>
           </div>
-        </div>
 
-        {/* Vols & Séjours Critiques */}
-        <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-6 flex flex-col">
-          <h2 className="text-lg font-black text-slate-900 mb-4">Vols &amp; Séjours Critiques</h2>
-          <div className="space-y-3.5 flex-1 overflow-y-auto max-h-[260px] pr-1">
-            {alertes.map((alerte) => (
-              <div key={alerte.id} className={`p-3 bg-slate-50/60 border-l-4 rounded-r-xl border-y border-r border-slate-100 flex items-start gap-3 ${alerte.color}`}>
-                <div className="p-2 bg-white border border-slate-100 text-slate-700 rounded-lg shadow-sm shrink-0">
-                  {renderIcon(alerte.icon, "w-4 h-4 text-slate-600")}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-xs font-bold text-slate-900 truncate">{alerte.title}</h4>
-                    {alerte.status === "URGENT" && (
-                      <span className="bg-rose-50 text-rose-600 px-1.5 py-0.5 rounded text-[8px] font-black tracking-wider uppercase flex items-center gap-0.5 shrink-0 animate-pulse">
-                        <Clock className="w-2 h-2" /> Urgent
-                      </span>
-                    )}
+          <div className="h-56 flex items-end justify-between gap-2 border-b border-slate-100 pb-2">
+            {monthly.labels.map((label, index) => {
+              const volsHeight = ((monthly.vols[index] || 0) / maxMonthly) * 100
+              const sejoursHeight = ((monthly.sejours[index] || 0) / maxMonthly) * 100
+              return (
+                <div key={label} className="flex flex-col items-center flex-1 group">
+                  <div className="flex items-end justify-center gap-1 w-full h-48">
+                    <div
+                      className="w-4 md:w-6 bg-brand rounded-t-sm transition-all duration-300 group-hover:opacity-80"
+                      style={{ height: `${Math.max(volsHeight, 2)}%` }}
+                      title={formatCurrency(monthly.vols[index])}
+                    />
+                    <div
+                      className="w-4 md:w-6 bg-emerald-400 rounded-t-sm transition-all duration-300 group-hover:opacity-80"
+                      style={{ height: `${Math.max(sejoursHeight, 2)}%` }}
+                      title={formatCurrency(monthly.sejours[index])}
+                    />
                   </div>
-                  <p className="text-[10px] font-medium text-slate-400 truncate mt-0.5">{alerte.desc}</p>
+                  <span className="text-[10px] mt-2 font-bold text-slate-500">{label}</span>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 3. LIGNE DU BAS : Dernières Réservations & Clients VIP */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        {/* Module Dernières Réservations Dynamiques */}
-        <div className="lg:col-span-2 bg-white border border-slate-100 rounded-2xl shadow-sm p-6 flex flex-col">
-          <h2 className="text-lg font-black text-slate-900 mb-4">Dernières Réservations</h2>
-          <div className="flex-1 overflow-x-auto">
-            {latestReservations.length === 0 ? (
-              <p className="text-xs text-slate-400 font-semibold py-4">Aucune réservation récente disponible.</p>
-            ) : (
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    <th className="pb-3">Client</th>
-                    <th className="pb-3">Type / Destination</th>
-                    <th className="pb-3 text-right">Montant</th>
-                    <th className="pb-3 text-right">Statut</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50 text-xs">
-                  {latestReservations.map((res, i) => (
-                    <tr key={i} className="hover:bg-slate-50/40 transition-colors">
-                      <td className="py-3.5 font-bold text-slate-800">{res.client}</td>
-                      <td className="py-3.5">
-                        <div className="flex items-center gap-2">
-                          <span className={`p-1.5 rounded-lg text-[10px] font-bold flex items-center justify-center ${res.typeColor}`}>
-                            {renderIcon(res.typeIcon, "w-3.5 h-3.5")}
-                          </span>
-                          <span className="font-semibold text-slate-600">{res.dest}</span>
-                        </div>
-                      </td>
-                      <td className="py-3.5 text-right font-black text-slate-900">{res.price}</td>
-                      <td className="py-3.5 text-right">
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide ${
-                          res.status === 'confirmed' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
-                        }`}>
-                          {res.status === 'confirmed' ? <CheckCircle2 className="w-2.5 h-2.5" /> : <Clock className="w-2.5 h-2.5" />}
-                          {res.status === 'confirmed' ? 'Confirmé' : 'En attente'}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
+              )
+            })}
           </div>
         </div>
 
-        {/* Module Clients VIP */}
-        <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-6 flex flex-col">
-          <h2 className="text-lg font-black text-slate-900 mb-5">Clients VIP</h2>
-          <div className="space-y-4.5 flex-1">
-            {vipClients.map((vip, i) => (
-              <div key={i} className="flex items-center justify-between border-b border-slate-50 pb-3 last:border-none last:pb-0">
+        <div className="bg-white border border-slate-200/70 rounded-2xl shadow-sm p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-base font-black text-slate-900">Prochains départs</h2>
+            <Link to="/admin/vols" className="text-[11px] font-bold text-brand hover:underline">
+              Voir tout
+            </Link>
+          </div>
+
+          <div className="space-y-3">
+            {upcomingFlights.map((flight) => (
+              <div
+                key={flight._id}
+                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100"
+              >
                 <div className="flex items-center gap-3">
-                  <div className="relative">
-                    <div className="w-9 h-9 bg-slate-100 border border-slate-200 rounded-full flex items-center justify-center text-slate-500 font-bold text-xs uppercase">
-                      {vip.name.split(' ').map(n => n[0]).join('')}
-                    </div>
-                    <span className="absolute -bottom-1 -right-1 bg-indigo-600 text-white border border-white rounded-full p-0.5 shadow-sm">
-                      <Award className="w-2.5 h-2.5" />
-                    </span>
-                  </div>
+                  <span className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-brand flex items-center justify-center">
+                    <Plane className="w-4 h-4" />
+                  </span>
                   <div>
-                    <h4 className="text-xs font-black text-slate-900">{vip.name}</h4>
-                    <p className="text-[9px] text-slate-400 font-semibold">{vip.role}</p>
+                    <p className="text-xs font-black text-slate-900">{flight.flightNumber}</p>
+                    <p className="text-[10px] font-semibold text-slate-400">
+                      {flight.departureCity} → {flight.destination}
+                    </p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs font-black text-indigo-600">{vip.pts}</p>
-                  <span className="inline-block text-[9px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded font-bold">
-                    {vip.status}
-                  </span>
+                  <p className="text-[11px] font-black text-slate-900">{formatTime(flight.departureAt)}</p>
+                  <p className="text-[9px] font-bold text-slate-400 uppercase">
+                    {formatShortDate(flight.departureAt)}
+                  </p>
                 </div>
               </div>
             ))}
+            {upcomingFlights.length === 0 && (
+              <p className="text-xs font-bold text-slate-400 text-center py-6">
+                Aucun départ programmé.
+              </p>
+            )}
           </div>
-          <button className="w-full mt-5 py-2.5 bg-slate-50 border border-slate-100 hover:bg-slate-100/70 text-slate-700 text-xs font-bold rounded-xl transition-all cursor-pointer">
-            Voir tous les clients
-          </button>
         </div>
-
       </div>
 
+      <div className="bg-white border border-slate-200/70 rounded-2xl shadow-sm overflow-hidden">
+        <div className="p-5 flex items-center justify-between border-b border-slate-50">
+          <h2 className="text-base font-black text-slate-900">Dernières réservations</h2>
+          <Link
+            to="/admin/reservations"
+            className="text-xs font-bold text-brand inline-flex items-center gap-1 hover:underline"
+          >
+            Gérer <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-slate-50/70 text-[10px] font-black text-slate-400 uppercase tracking-wider">
+                <th className="py-3 px-5">Référence</th>
+                <th className="py-3 px-5">Client</th>
+                <th className="py-3 px-5">Prestation</th>
+                <th className="py-3 px-5">Date</th>
+                <th className="py-3 px-5 text-right">Montant</th>
+                <th className="py-3 px-5 text-right">Statut</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50 text-xs font-semibold text-slate-700">
+              {latestReservations.map((reservation) => {
+                const status = RESERVATION_STATUS[reservation.status] || RESERVATION_STATUS.pending
+                return (
+                  <tr key={reservation._id} className="hover:bg-slate-50/50 transition-colors">
+                    <td className="py-3.5 px-5 font-mono font-black text-brand">
+                      {referenceOf(reservation)}
+                    </td>
+                    <td className="py-3.5 px-5 text-slate-900 font-bold">{reservation.client}</td>
+                    <td className="py-3.5 px-5">
+                      <span className="inline-flex items-center gap-1.5">
+                        {reservation.type === 'sejour' ? (
+                          <BedDouble className="w-3.5 h-3.5 text-emerald-600" />
+                        ) : (
+                          <Plane className="w-3.5 h-3.5 text-brand" />
+                        )}
+                        {reservation.destination}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-5 text-slate-500">
+                      {formatShortDate(reservation.createdAt)}
+                    </td>
+                    <td className="py-3.5 px-5 text-right font-black text-slate-900">
+                      {formatCurrency(reservation.amount)}
+                    </td>
+                    <td className="py-3.5 px-5 text-right">
+                      <Badge variant={status.variant}>{status.label}</Badge>
+                    </td>
+                  </tr>
+                )
+              })}
+              {latestReservations.length === 0 && (
+                <tr>
+                  <td colSpan="6" className="py-12 text-center text-slate-400 font-bold text-xs">
+                    Aucune réservation enregistrée.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Link
+          to="/admin/finances"
+          className="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex items-center gap-4"
+        >
+          <span className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <TrendingUp className="w-5 h-5" />
+          </span>
+          <div>
+            <p className="text-xs font-black text-slate-900">Suivi financier</p>
+            <p className="text-[11px] font-semibold text-slate-400">Transactions et revenus</p>
+          </div>
+        </Link>
+        <Link
+          to="/admin/clients"
+          className="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex items-center gap-4"
+        >
+          <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <Users className="w-5 h-5" />
+          </span>
+          <div>
+            <p className="text-xs font-black text-slate-900">Base clients</p>
+            <p className="text-[11px] font-semibold text-slate-400">Comptes et rôles</p>
+          </div>
+        </Link>
+        <Link
+          to="/admin/sejours"
+          className="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex items-center gap-4"
+        >
+          <span className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <BedDouble className="w-5 h-5" />
+          </span>
+          <div>
+            <p className="text-xs font-black text-slate-900">Catalogue séjours</p>
+            <p className="text-[11px] font-semibold text-slate-400">Disponibilités et tarifs</p>
+          </div>
+        </Link>
+      </div>
     </div>
-  );
+  )
 }

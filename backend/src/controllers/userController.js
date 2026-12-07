@@ -1,60 +1,63 @@
 import User from '../models/User.js'
+import bcrypt from 'bcryptjs'
 
-// Admin: lister tous les users (sans le champ password)
 export const listUsers = async (req, res, next) => {
   try {
-    const users = await User.find({}, { password: 0 })
-      .sort({ createdAt: -1 })
+    const users = await User.find({}, { password: 0 }).sort({ createdAt: -1 })
     res.json(users)
   } catch (err) {
     next(err)
   }
 }
 
-// Admin: mettre à jour rôle d'un user
+export const createUser = async (req, res, next) => {
+  try {
+    const { name, email, password, role = 'client' } = req.body || {}
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: 'Nom, email et mot de passe sont requis' })
+    }
+    if (!['admin', 'client'].includes(role)) {
+      return res.status(400).json({ message: 'Rôle invalide' })
+    }
+    const existing = await User.findOne({ email: String(email).toLowerCase() })
+    if (existing) return res.status(400).json({ message: 'Un compte existe déjà avec cet email' })
+
+    const hashed = await bcrypt.hash(password, 10)
+    const user = await User.create({ name, email, password: hashed, role })
+    res.status(201).json({ id: user._id, name: user.name, email: user.email, role: user.role })
+  } catch (err) {
+    next(err)
+  }
+}
+
 export const updateUserRole = async (req, res, next) => {
   try {
-    const { id } = req.params
     const { role } = req.body || {}
-
-    if (!role) return res.status(400).json({ message: 'role is required' })
-
-    const allowedRoles = ['admin', 'client']
-    if (!allowedRoles.includes(role)) {
-      return res.status(400).json({ message: 'Invalid role' })
+    if (!role) return res.status(400).json({ message: 'Le rôle est requis' })
+    if (!['admin', 'client'].includes(role)) {
+      return res.status(400).json({ message: 'Rôle invalide' })
     }
-
-    const updated = await User.findByIdAndUpdate(
-      id,
-      { role },
-      { new: true, select: '-password' }
+    const updated = await User.findByIdAndUpdate(req.params.id, { role }, { new: true }).select(
+      '-password'
     )
-
-    if (!updated) return res.status(404).json({ message: 'User not found' })
-
+    if (!updated) return res.status(404).json({ message: 'Utilisateur introuvable' })
     res.json(updated)
   } catch (err) {
     next(err)
   }
 }
 
-// Admin: supprimer un user
 export const deleteUser = async (req, res, next) => {
   try {
-    const { id } = req.params
-
-    const deleted = await User.findByIdAndDelete(id)
-    if (!deleted) return res.status(404).json({ message: 'User not found' })
-
-    res.json({ message: 'User deleted' })
+    if (req.params.id === req.user.id) {
+      return res.status(400).json({ message: 'Vous ne pouvez pas supprimer votre propre compte' })
+    }
+    const deleted = await User.findByIdAndDelete(req.params.id)
+    if (!deleted) return res.status(404).json({ message: 'Utilisateur introuvable' })
+    res.json({ message: 'Utilisateur supprimé' })
   } catch (err) {
     next(err)
   }
 }
 
-export default {
-  listUsers,
-  updateUserRole,
-  deleteUser
-}
-
+export default { listUsers, createUser, updateUserRole, deleteUser }

@@ -1,134 +1,231 @@
-import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import Button from '../../components/ui/Button';
-import Input from '../../components/ui/Input';
+import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import {
+  Lock,
+  CreditCard,
+  ShieldCheck,
+  ArrowLeft,
+  AlertCircle,
+  Plane,
+  BedDouble,
+} from 'lucide-react'
+import Button from '../../components/ui/Button'
+import Input from '../../components/ui/Input'
+import Card from '../../components/ui/Card'
+import { LoadingState, ErrorState } from '../../components/shared/StateMessage'
+import { api } from '../../services/api'
+import { formatCurrency } from '../../lib/format'
 
 export default function Paiement() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const itemId = searchParams.get('id');
-  const type = searchParams.get('type');
-  const total = parseFloat(searchParams.get('total')) || 0;
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
 
-  const [loading, setLoading] = useState(false);
+  const itemId = searchParams.get('id')
+  const type = searchParams.get('type') || 'vol'
+  const travelers = Math.max(1, Number(searchParams.get('travelers')) || 1)
+  const options = {
+    baggage: searchParams.get('baggage') === 'true',
+    insurance: searchParams.get('insurance') === 'true',
+  }
 
-  const handlePay = (e) => {
-    e.preventDefault();
-    setLoading(true);
-    // Simulation d'une latence réseau pour valider la transaction
-    setTimeout(() => {
-      setLoading(false);
-      navigate('/client/confirmation');
-    }, 2000);
-  };
+  const [item, setItem] = useState(null)
+  const [loading, setLoading] = useState(Boolean(itemId))
+  const [loadError, setLoadError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [payError, setPayError] = useState('')
+  const [form, setForm] = useState({ cardNumber: '', holder: '', expiry: '', cvc: '' })
+
+  useEffect(() => {
+    let cancelled = false
+    const path = type === 'sejour' ? `/sejours/${itemId}` : `/vols/${itemId}`
+    if (!itemId) return undefined
+
+    api
+      .get(path)
+      .then((data) => {
+        if (!cancelled) setItem(data)
+      })
+      .catch((err) => {
+        if (!cancelled) setLoadError(err?.message || 'Impossible de charger la prestation.')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [itemId, type])
+
+  const total = item
+    ? ((Number(item.price) || 0) +
+        (options.baggage ? 50 : 0) +
+        (options.insurance ? 30 : 0)) *
+      travelers
+    : 0
+
+  const handleChange = (event) => {
+    const { id, value } = event.target
+    setForm((prev) => ({ ...prev, [id]: value }))
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setSubmitting(true)
+    setPayError('')
+
+    try {
+      const reservation = await api.post('/reservations', {
+        volId: type === 'vol' ? itemId : undefined,
+        sejourId: type === 'sejour' ? itemId : undefined,
+        travelers,
+        options,
+      })
+      navigate(`/client/confirmation?id=${reservation._id}`)
+    } catch (err) {
+      setPayError(err?.message || 'Le paiement a échoué. Veuillez réessayer.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (!itemId) return <ErrorState message="Aucune prestation sélectionnée." />
+  if (loading) return <LoadingState label="Chargement du paiement sécurisé..." />
+  if (loadError) return <ErrorState message={loadError} />
 
   return (
-    <div className="max-w-6xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-12 animate-fade-in font-sans">
-
-      {/* FORMULAIRE DE PAIEMENT (Gauche & Centre) */}
-      <div className="lg:col-span-2 space-y-10">
+    <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
+      <div className="lg:col-span-2 space-y-6">
         <div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tighter">Paiement Sécurisé</h1>
-          <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mt-2">Protégé par cryptage de grade militaire (AES-256)</p>
+          <p className="text-[11px] font-black text-brand uppercase tracking-widest">Étape 2 · Paiement</p>
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight mt-1">Paiement sécurisé</h1>
+          <p className="text-xs font-semibold text-slate-400 mt-1 flex items-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 text-status-success" />
+            Vos informations sont chiffrées et ne sont jamais stockées.
+          </p>
         </div>
 
-        <form onSubmit={handlePay} className="bg-white border border-slate-100 p-10 rounded-[40px] shadow-sm space-y-8">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">🔒</div>
-            <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Coordonnées Bancaires</h3>
-          </div>
-
-          {/* Carte Visuelle Animée Giga Premium */}
-          <div className="w-full max-w-lg h-60 bg-linear-to-br from-[#1e293b] via-[#0f172a] to-[#020617] rounded-[32px] p-8 text-white flex flex-col justify-between shadow-2xl relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-[80px] group-hover:bg-indigo-500/20 transition-all duration-700" />
-            <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-brand/5 rounded-full blur-[80px]" />
-
-            <div className="flex justify-between items-start z-10">
-              <div className="space-y-1">
-                <span className="text-[10px] font-black tracking-[0.2em] text-slate-400">SMARTFLY PRIVATE BANK</span>
-                <div className="flex gap-1">
-                  <div className="w-8 h-5 bg-white/20 rounded-md"></div>
-                  <div className="w-8 h-5 bg-white/10 rounded-md"></div>
-                </div>
-              </div>
-              <span className="text-xl font-bold opacity-40 italic uppercase tracking-tighter">VISA PLATINUM</span>
+        <Card className="p-6">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="flex items-center gap-2 text-xs font-black text-slate-700 uppercase tracking-wider">
+              <Lock className="w-4 h-4 text-brand" /> Carte bancaire
             </div>
 
-            <div className="z-10">
-              <p className="text-2xl font-mono tracking-[0.3em] text-slate-200">•••• •••• •••• 4242</p>
+            <Input
+              id="cardNumber"
+              label="Numéro de carte"
+              icon={CreditCard}
+              placeholder="4242 4242 4242 4242"
+              value={form.cardNumber}
+              onChange={handleChange}
+              disabled={submitting}
+            />
+            <Input
+              id="holder"
+              label="Titulaire de la carte"
+              placeholder="Julien Lahaye"
+              value={form.holder}
+              onChange={handleChange}
+              disabled={submitting}
+            />
+            <div className="grid grid-cols-2 gap-4">
+              <Input
+                id="expiry"
+                label="Expiration"
+                placeholder="MM/AA"
+                value={form.expiry}
+                onChange={handleChange}
+                disabled={submitting}
+              />
+              <Input
+                id="cvc"
+                label="CVC"
+                placeholder="123"
+                value={form.cvc}
+                onChange={handleChange}
+                disabled={submitting}
+              />
             </div>
 
-            <div className="flex justify-between items-end z-10">
-              <div className="space-y-1">
-                <p className="text-[9px] text-slate-500 uppercase font-black tracking-widest">PROPRIBÉTAIRE</p>
-                <p className="text-sm font-black tracking-widest uppercase">SOPHIE MARCHAND</p>
+            {payError && (
+              <div className="flex items-center gap-2 bg-rose-50 border border-rose-100 text-rose-700 px-4 py-3 rounded-xl text-xs font-semibold">
+                <AlertCircle className="w-4 h-4" /> {payError}
               </div>
-              <div className="text-right space-y-1">
-                <p className="text-[9px] text-slate-500 uppercase font-black tracking-widest">FIN VALIDITÉ</p>
-                <p className="text-sm font-black tracking-widest">12 / 28</p>
-              </div>
-            </div>
-          </div>
+            )}
 
-          {/* Form Fields */}
-          <div className="space-y-6 pt-6">
-            <Input label="NOM DU TITULAIRE" id="cardName" placeholder="SOPHIE MARCHAND" className="font-black uppercase tracking-widest" required />
-            <Input label="NUMÉRO DE CARTE" id="cardNumber" placeholder="4242 4242 4242 4242" maxLength="19" className="font-mono tracking-widest" required />
-            <div className="grid grid-cols-2 gap-6">
-              <Input label="EXPIRATION" id="cardExpiry" placeholder="MM/AA" maxLength="5" required />
-              <Input label="CVC / CVV" id="cardCvv" type="password" placeholder="•••" maxLength="3" required />
+            <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+              <Button type="submit" loading={submitting} size="lg" className="w-full sm:w-auto sm:flex-1">
+                {submitting ? 'Traitement...' : `Payer ${formatCurrency(total)}`}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                icon={ArrowLeft}
+                onClick={() => navigate(-1)}
+                disabled={submitting}
+              >
+                Retour
+              </Button>
             </div>
-          </div>
-
-          <div className="pt-10 border-t border-slate-50 flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 border border-slate-100 rounded-xl flex items-center justify-center p-2">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa" />
-              </div>
-              <div className="w-10 h-10 border border-slate-100 rounded-xl flex items-center justify-center p-2">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="MC" />
-              </div>
-              <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest ml-2">Tous les modes acceptés</p>
-            </div>
-            <Button type="submit" variant="brand" disabled={loading} className="w-full sm:w-auto px-12 py-4 font-black text-xs tracking-[0.2em] shadow-xl shadow-brand/20 hover:scale-105 transition-transform">
-              {loading ? 'VALIDATION...' : 'CONFIRMER LES ' + total.toLocaleString() + ' €'}
-            </Button>
-          </div>
-        </form>
+          </form>
+        </Card>
       </div>
 
-      {/* RÉCAPITULATIF DU PANIER (Droite) */}
-      <div className="space-y-6 lg:pt-24">
-        <div className="bg-white border border-slate-100 p-8 rounded-[40px] shadow-sm h-fit space-y-8">
-          <h3 className="font-black text-slate-900 text-sm uppercase tracking-widest border-b border-slate-50 pb-4">Détails du paiement</h3>
-
-          <div className="space-y-5">
-            <div className="flex justify-between text-xs items-center">
-              <span className="text-slate-400 font-bold uppercase tracking-tighter">Prestation principale</span>
-              <span className="font-black text-slate-900 text-sm">{(total * 0.9).toFixed(2).toLocaleString()} €</span>
-            </div>
-            <div className="flex justify-between text-xs items-center">
-              <span className="text-slate-400 font-bold uppercase tracking-tighter">Taxes & Frais</span>
-              <span className="font-black text-slate-900 text-sm">{(total * 0.1).toFixed(2).toLocaleString()} €</span>
-            </div>
-            <div className="flex justify-between text-xs items-center">
-              <span className="text-slate-400 font-bold uppercase tracking-tighter">Réduction Premium</span>
-              <span className="text-emerald-600 font-black">- 0.00 €</span>
+      <div className="lg:pt-16">
+        <Card className="p-6 sticky top-24 space-y-5">
+          <div className="flex items-center gap-2">
+            <span className="w-9 h-9 rounded-lg bg-brand-light text-brand flex items-center justify-center">
+              {type === 'sejour' ? <BedDouble className="w-4 h-4" /> : <Plane className="w-4 h-4" />}
+            </span>
+            <div>
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
+                {type === 'sejour' ? 'Séjour' : 'Vol'}
+              </p>
+              <p className="text-xs font-black text-slate-900">
+                {item?.title || item?.flightNumber || '—'}
+              </p>
             </div>
           </div>
 
-          <div className="border-t border-slate-50 pt-6 flex justify-between items-baseline">
-            <span className="text-sm font-black text-slate-900 uppercase tracking-widest">À PAYER</span>
-            <span className="text-4xl font-black text-brand tracking-tighter">{total.toLocaleString()} €</span>
+          <div className="space-y-3 text-xs font-bold">
+            <div className="flex justify-between">
+              <span className="text-slate-400">Prix de base</span>
+              <span className="text-slate-900">{formatCurrency(item?.price)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Voyageurs</span>
+              <span className="text-slate-900">x{travelers}</span>
+            </div>
+            {options.baggage && (
+              <div className="flex justify-between text-brand">
+                <span>Bagages</span>
+                <span>+{formatCurrency(50 * travelers)}</span>
+              </div>
+            )}
+            {options.insurance && (
+              <div className="flex justify-between text-emerald-600">
+                <span>Assurance</span>
+                <span>+{formatCurrency(30 * travelers)}</span>
+              </div>
+            )}
           </div>
 
-          <div className="bg-slate-50 p-6 rounded-3xl space-y-3">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Politique de remboursement</p>
-            <p className="text-[10px] font-bold text-slate-600 leading-relaxed italic">Annulation gratuite jusqu'à 24h avant le départ pour les membres Gold et Platinum.</p>
+          <div className="flex justify-between items-baseline pt-4 border-t border-slate-100">
+            <span className="text-xs font-black text-slate-500 uppercase">À payer</span>
+            <span className="text-2xl font-black text-brand">{formatCurrency(total)}</span>
           </div>
-        </div>
+
+          <div className="bg-slate-50 p-4 rounded-xl">
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+              Politique de remboursement
+            </p>
+            <p className="text-[11px] font-semibold text-slate-500 leading-relaxed">
+              Annulation gratuite jusqu'à 24h avant le départ. Les options bagages et assurance ne
+              sont pas remboursables.
+            </p>
+          </div>
+        </Card>
       </div>
-
     </div>
-  );
+  )
 }

@@ -1,278 +1,199 @@
-import { useEffect, useState } from 'react';
-import { api } from '../../services/api';
-import { useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  Plane,
+  PlaneTakeoff,
+  PlaneLanding,
+  Clock,
+  Search,
+  ArrowRight,
+  Tag,
+  RotateCcw,
+} from 'lucide-react'
+import Button from '../../components/ui/Button'
+import Badge from '../../components/ui/Badge'
+import PageHeader from '../../components/shared/PageHeader'
+import EmptyState from '../../components/shared/EmptyState'
+import { LoadingState, ErrorState } from '../../components/shared/StateMessage'
+import useFetch from '../../hooks/useFetch'
+import { formatCurrency, formatDate, formatTime, formatDuration, VOL_STATUS } from '../../lib/format'
 
 export default function VolsDisponibles() {
-  const [vols, setVols] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const navigate = useNavigate();
+  const navigate = useNavigate()
+  const { data: vols, loading, error, reload } = useFetch('/vols')
+  const [query, setQuery] = useState('')
+  const [maxPrice, setMaxPrice] = useState(1500)
+  const [sort, setSort] = useState('price')
 
-  /**
-   * Chargement des vols
-   */
-  useEffect(() => {
-    let mounted = true;
-    api.get('/vols')
-      .then(data => {
-        if (!mounted) return;
-        setVols(data);
-      })
-      .catch(err => {
-        if (!mounted) return;
-        setError(err?.message || "Erreur lors du chargement des vols");
-      })
-      .finally(() => {
-        if (!mounted) return;
-        setLoading(false);
-      });
-    return () => { mounted = false; };
-  }, []);
+  const filtered = useMemo(() => {
+    const list = (vols || []).filter((vol) => {
+      const haystack = `${vol.destination} ${vol.departureCity} ${vol.flightNumber} ${vol.airline}`
+      const matchDestination = !query || haystack.toLowerCase().includes(query.toLowerCase())
+      const matchPrice = (vol.price || 0) <= maxPrice
+      return matchDestination && matchPrice
+    })
 
-  /**
-   * Redirection vers le tunnel de réservation
-   */
-  const handleBooking = (vol) => {
-    navigate(`/client/reservation?vol=${vol._id}`);
-  };
+    return list.sort((a, b) => {
+      if (sort === 'price') return (a.price || 0) - (b.price || 0)
+      return new Date(a.departureAt) - new Date(b.departureAt)
+    })
+  }, [vols, query, maxPrice, sort])
 
-  if (loading) return <div className="p-8 text-slate-400 font-bold font-sans">Recherche des meilleurs vols...</div>;
-  if (error) return <div className="p-8 text-rose-500 font-bold font-sans">{error}</div>;
+  if (loading) return <LoadingState label="Recherche des meilleurs vols..." />
+  if (error) return <ErrorState message={error} onRetry={reload} />
 
   return (
-    <div className="p-6 bg-slate-50/50 min-h-screen font-sans animate-fade-in">
+    <div className="space-y-6 animate-fade-in">
+      <PageHeader
+        title="Vols disponibles"
+        breadcrumb={['Espace voyageur', 'Vols']}
+        subtitle="Comparez les départs, choisissez votre vol et réservez en quelques clics."
+      />
 
-      {/* 1. BARRE DE RÉCAPITULATIF DE RECHERCHE */}
-      <div className="max-w-6xl mx-auto bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
-        {/* Départ */}
-        <div className="bg-slate-50 border border-slate-200/60 p-2.5 rounded-xl flex items-center gap-3">
-          <span className="text-slate-400 text-xs">🛫</span>
-          <div>
-            <span className="block text-[9px] font-black text-slate-400 uppercase tracking-wide">Départ</span>
-            <span className="text-xs font-extrabold text-slate-800">Paris (CDG)</span>
-          </div>
+      <div className="bg-white border border-slate-200/70 rounded-2xl p-4 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            placeholder="Rechercher une destination, une ville ou un vol…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm font-semibold focus:bg-white focus:border-brand focus:outline-none"
+          />
         </div>
 
-        {/* Destination */}
-        <div className="bg-slate-50 border border-slate-200/60 p-2.5 rounded-xl flex items-center gap-3">
-          <span className="text-slate-400 text-xs">🛬</span>
-          <div>
-            <span className="block text-[9px] font-black text-slate-400 uppercase tracking-wide">Destination</span>
-            <span className="text-xs font-extrabold text-slate-800">Tokyo (HND)</span>
-          </div>
+        <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+          <label htmlFor="budget" className="text-xs font-bold text-slate-500 whitespace-nowrap">
+            Budget max
+          </label>
+          <input
+            id="budget"
+            type="range"
+            min="100"
+            max="2000"
+            step="50"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(Number(e.target.value))}
+            className="flex-1 accent-brand"
+          />
+          <span className="text-xs font-black text-slate-800 w-16 text-right">
+            {formatCurrency(maxPrice)}
+          </span>
         </div>
 
-        {/* Date */}
-        <div className="bg-slate-50 border border-slate-200/60 p-2.5 rounded-xl flex items-center gap-3">
-          <span className="text-slate-400 text-xs">📅</span>
-          <div>
-            <span className="block text-[9px] font-black text-slate-400 uppercase tracking-wide">Date</span>
-            <span className="text-xs font-extrabold text-slate-800">12 Oct. 2024</span>
-          </div>
-        </div>
-
-        {/* Passagers & Bouton Modifier */}
-        <div className="bg-slate-50 border border-slate-200/60 p-2.5 rounded-xl flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            <span className="text-slate-400 text-xs">👤</span>
-            <div>
-              <span className="block text-[9px] font-black text-slate-400 uppercase tracking-wide">Passagers</span>
-              <span className="text-xs font-extrabold text-slate-800">1 Adulte</span>
-            </div>
-          </div>
-          <button className="text-indigo-600 hover:text-indigo-700 font-black text-xs px-3 py-1 bg-indigo-50 rounded-lg cursor-pointer transition-colors">
-            Modifier
-          </button>
+        <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+          <label htmlFor="sort" className="text-xs font-bold text-slate-500 whitespace-nowrap">
+            Trier par
+          </label>
+          <select
+            id="sort"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="flex-1 bg-transparent text-xs font-black text-brand outline-none cursor-pointer"
+          >
+            <option value="price">Le moins cher</option>
+            <option value="departure">Départ le plus proche</option>
+          </select>
         </div>
       </div>
 
-      {/* 2. CONTENU PRINCIPAL : FILTRES GAUCHE & RÉSULTATS DROITE */}
-      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <p className="text-xs font-bold text-slate-400">
+          <span className="text-brand font-black">{filtered.length}</span>{' '}
+          {filtered.length > 1 ? 'vols disponibles' : 'vol disponible'}
+          {query || maxPrice < 1500 ? ' avec vos filtres' : ''}
+        </p>
+        {(query || maxPrice < 1500) && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery('')
+              setMaxPrice(1500)
+            }}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-brand transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Réinitialiser les filtres
+          </button>
+        )}
+      </div>
 
-        {/* COLONNE GAUCHE : FILTRES */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-2xs space-y-6">
-          <h2 className="text-sm font-black text-slate-800 tracking-tight">Filtres</h2>
-
-          {/* Filtre : Budget */}
-          <div className="space-y-2">
-            <div className="flex justify-between items-center text-xs font-bold">
-              <span className="text-slate-700">Budget Max:</span>
-              <span className="text-slate-900 font-extrabold">1200€</span>
-            </div>
-            {/* Ligne de simulation de slider */}
-            <div className="h-1.5 bg-slate-100 rounded-full relative mt-1">
-              <div className="absolute left-0 right-1/2 h-full bg-indigo-600 rounded-full"></div>
-              <div className="absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-indigo-600 border-2 border-white rounded-full shadow-xs cursor-pointer"></div>
-            </div>
-            <div className="flex justify-between text-[10px] font-bold text-slate-400 pt-1">
-              <span>300€</span>
-              <span>2500€</span>
-            </div>
-          </div>
-
-          <hr className="border-slate-100" />
-
-          {/* Filtre : Escales */}
-          <div className="space-y-2.5">
-            <span className="block text-xs font-black text-slate-700">Escales</span>
-            <div className="space-y-2 text-xs font-bold text-slate-600">
-              <label className="flex items-center gap-2.5 cursor-pointer">
-                <input type="checkbox" defaultChecked className="w-4 h-4 text-indigo-600 rounded-sm border-slate-300 focus:ring-indigo-500" />
-                <span>Direct</span>
-              </label>
-              <label className="flex items-center gap-2.5 cursor-pointer">
-                <input type="checkbox" defaultChecked className="w-4 h-4 text-indigo-600 rounded-sm border-slate-300 focus:ring-indigo-500" />
-                <span>1 escale</span>
-              </label>
-              <label className="flex items-center gap-2.5 cursor-pointer">
-                <input type="checkbox" className="w-4 h-4 text-indigo-600 rounded-sm border-slate-300 focus:ring-indigo-500" />
-                <span>2+ escales</span>
-              </label>
-            </div>
-          </div>
-
-          <hr className="border-slate-100" />
-
-          {/* Filtre : Heures de départ */}
-          <div className="space-y-2.5">
-            <span className="block text-xs font-black text-slate-700">Heures de départ</span>
-            <div className="grid grid-cols-2 gap-2 text-[11px] font-bold text-slate-600">
-              <button className="border border-slate-200 py-2 rounded-xl bg-white hover:bg-slate-50 cursor-pointer">Matin</button>
-              <button className="border border-slate-200 py-2 rounded-xl bg-white hover:bg-slate-50 cursor-pointer">Après-midi</button>
-              <button className="border border-slate-200 py-2 rounded-xl bg-white hover:bg-slate-50 cursor-pointer">Soir</button>
-              <button className="border border-slate-200 py-2 rounded-xl bg-white hover:bg-slate-50 cursor-pointer">Nuit</button>
-            </div>
-          </div>
-
-          <hr className="border-slate-100" />
-
-          {/* Filtre : Compagnies */}
-          <div className="space-y-2.5">
-            <span className="block text-xs font-black text-slate-700">Compagnies</span>
-            <div className="space-y-2 text-xs font-bold text-slate-600">
-              <label className="flex items-center gap-2.5 cursor-pointer">
-                <input type="checkbox" defaultChecked className="w-4 h-4 text-indigo-600 rounded-sm border-slate-300 focus:ring-indigo-500" />
-                <span>Air France</span>
-              </label>
-              <label className="flex items-center gap-2.5 cursor-pointer">
-                <input type="checkbox" defaultChecked className="w-4 h-4 text-indigo-600 rounded-sm border-slate-300 focus:ring-indigo-500" />
-                <span>Emirates</span>
-              </label>
-              <label className="flex items-center gap-2.5 cursor-pointer">
-                <input type="checkbox" defaultChecked className="w-4 h-4 text-indigo-600 rounded-sm border-slate-300 focus:ring-indigo-500" />
-                <span>Japan Airlines</span>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        {/* COLONNE DROITE : LISTE DES VOLS */}
-        <div className="lg:col-span-3 space-y-4">
-
-          {/* Compteur et Tri */}
-          <div className="flex justify-between items-center px-1">
-            <p className="text-sm font-bold text-slate-500">
-              <span className="text-indigo-600 font-black">12 vols</span> trouvés pour Paris vers Tokyo
-            </p>
-            <div className="flex items-center gap-2 text-xs font-bold">
-              <span className="text-slate-400">Trier par :</span>
-              <select className="text-indigo-600 font-black bg-transparent outline-none cursor-pointer">
-                <option>Le moins cher</option>
-                <option>Le plus rapide</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Boucle d'affichage des cartes de vols (Réelles) */}
-          {vols.map((vol) => (
+      <div className="space-y-4">
+        {filtered.map((vol) => {
+          const status = VOL_STATUS[vol.status] || VOL_STATUS.scheduled
+          return (
             <div
               key={vol._id}
-              className="bg-white border border-slate-200/80 rounded-2xl shadow-2xs p-5 relative overflow-hidden flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 hover:border-slate-300 transition-all font-sans"
+              className="bg-white border border-slate-200/70 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row lg:items-center gap-6"
             >
-              {/* Badge Promo ou autre (statique pour l'instant) */}
-              {vol.price < 500 && (
-                <span className="absolute top-0 right-0 bg-emerald-400 text-slate-950 text-[9px] font-black px-3 py-1 rounded-bl-xl tracking-wide uppercase">
-                  PRIX CANON
-                </span>
-              )}
-
-              {/* Bloc Gauche : Compagnie */}
-              <div className="flex items-center gap-4 min-w-[140px]">
-                <div className="w-12 h-12 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-center text-xl shadow-inner">
-                  ✈️
+              <div className="flex items-center gap-4 min-w-[180px]">
+                <div className="w-12 h-12 bg-brand-light rounded-xl flex items-center justify-center text-brand">
+                  <Plane className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-black text-slate-400 tracking-wider uppercase block">
+                  <p className="text-[10px] font-black text-slate-400 tracking-wider uppercase">
                     {vol.flightNumber}
-                  </span>
-                  <span className="text-xs font-black text-slate-800 uppercase">
-                    Air SmartFly
-                  </span>
-                </div>
-              </div>
-
-              {/* Bloc Central : Horaires & Trajet */}
-              <div className="flex-1 flex items-center justify-between max-w-md mx-auto w-full">
-                <div className="text-center sm:text-left">
-                  <span className="block text-xl font-black text-slate-900 tracking-tight">
-                    {new Date(vol.departureAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                  <span className="block text-[10px] font-bold text-slate-400 mt-0.5 uppercase">{vol.departureCity}</span>
-                </div>
-
-                <div className="flex-1 flex flex-col items-center mx-6 relative">
-                  <span className="text-[10px] font-bold text-slate-400 mb-1">Direct</span>
-                  <div className="w-full h-0.5 bg-slate-200 relative flex items-center justify-center">
-                    <div className="bg-indigo-600 p-0.5 rounded-full text-white transform rotate-90 text-[10px] absolute z-10 transition-transform hover:scale-125">
-                      🛫
-                    </div>
+                  </p>
+                  <p className="text-sm font-black text-slate-900">{vol.airline}</p>
+                  <div className="mt-1">
+                    <Badge variant={status.variant}>{status.label}</Badge>
                   </div>
-                  <span className="text-[9px] font-black mt-1 uppercase text-emerald-600 tracking-tighter">
-                    Sans escale
-                  </span>
-                </div>
-
-                <div className="text-center sm:text-right">
-                  <span className="block text-xl font-black text-slate-900 tracking-tight">
-                    {new Date(vol.arrivalAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                  <span className="block text-[10px] font-bold text-slate-400 mt-0.5 uppercase">{vol.destination}</span>
                 </div>
               </div>
 
-              {/* Séparateur vertical */}
-              <div className="hidden sm:block h-12 w-px bg-slate-100 mx-2"></div>
+              <div className="flex-1 flex items-center justify-between gap-4 max-w-xl">
+                <div>
+                  <p className="text-xl font-black text-slate-900">{formatTime(vol.departureAt)}</p>
+                  <p className="text-[11px] font-bold text-slate-400 uppercase">{vol.departureCity}</p>
+                </div>
 
-              {/* Bloc Droit : Tarif & Bouton */}
-              <div className="text-center sm:text-right space-y-1.5 min-w-[120px]">
-                <span className="block text-2xl font-black text-indigo-600 tracking-tight">{(vol.price || 0).toLocaleString()}€</span>
-                <button
-                  onClick={() => handleBooking(vol)}
-                  className="w-full bg-slate-900 hover:bg-black text-white font-black text-[10px] py-2.5 px-4 rounded-xl shadow-lg shadow-slate-200 cursor-pointer transition-all tracking-widest uppercase"
+                <div className="flex-1 flex flex-col items-center px-2">
+                  <span className="flex items-center gap-1 text-[10px] font-bold text-slate-400">
+                    <Clock className="w-3 h-3" /> {formatDuration(vol.departureAt, vol.arrivalAt)}
+                  </span>
+                  <div className="w-full h-px bg-slate-200 relative flex items-center justify-center my-1.5">
+                    <PlaneTakeoff className="w-3.5 h-3.5 text-brand bg-white absolute -left-1" />
+                    <PlaneLanding className="w-3.5 h-3.5 text-brand bg-white absolute -right-1" />
+                  </div>
+                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider">
+                    {formatDate(vol.departureAt)}
+                  </span>
+                </div>
+
+                <div className="text-right">
+                  <p className="text-xl font-black text-slate-900">{formatTime(vol.arrivalAt)}</p>
+                  <p className="text-[11px] font-bold text-slate-400 uppercase">{vol.destination}</p>
+                </div>
+              </div>
+
+              <div className="lg:border-l lg:border-slate-100 lg:pl-6 flex lg:flex-col items-center lg:items-end justify-between gap-3 min-w-[170px]">
+                <div className="text-right">
+                  <p className="text-2xl font-black text-brand tracking-tight">
+                    {formatCurrency(vol.price)}
+                  </p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">par passager</p>
+                </div>
+                <Button
+                  variant="dark"
+                  size="sm"
+                  icon={ArrowRight}
+                  className="flex-row-reverse"
+                  onClick={() => navigate(`/client/reservation?vol=${vol._id}`)}
                 >
-                  RÉSERVER
-                </button>
-                <span className="block text-[10px] text-slate-400 font-bold uppercase tracking-tighter">
-                  Bagage inclus
-                </span>
+                  Réserver
+                </Button>
               </div>
             </div>
-          ))}
+          )
+        })}
 
-          {/* Action : Voir plus de vols */}
-          <div className="pt-2 text-center">
-            <button className="inline-flex items-center gap-1.5 text-indigo-600 hover:text-indigo-700 text-xs font-black cursor-pointer transition-colors">
-              Voir plus de vols
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-          </div>
-
-        </div>
-
+        {filtered.length === 0 && (
+          <EmptyState
+            icon={Tag}
+            title="Aucun vol ne correspond"
+            description="Élargissez votre budget ou modifiez votre destination pour découvrir plus de vols."
+          />
+        )}
       </div>
-
     </div>
-  );
+  )
 }
