@@ -75,7 +75,7 @@ export default function DashboardLayout({ children }) {
                   ? 'Administration'
                   : `Bonjour, ${(user?.name || 'Voyageur').split(' ')[0]} !`}
               </h2>
-              <span className="hidden xl:inline text-[10px] font-black text-slate-300 uppercase tracking-widest">
+              <span className="hidden xl:inline text-[10px] font-bold text-slate-300 uppercase tracking-wider">
                 {section?.label || 'SmartFly'}
               </span>
             </div>

@@ -10,7 +10,7 @@ export default function Table({ headers = [], children, empty, emptyLabel = 'Auc
               {headers.map((header, index) => (
                 <th
                   key={index}
-                  className="px-6 py-4 text-[11px] font-black uppercase tracking-wider text-slate-400"
+                  className="px-6 py-4 text-[11px] font-bold uppercase tracking-wide text-slate-400"
                 >
                   {header}
                 </th>

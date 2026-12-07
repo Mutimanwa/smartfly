@@ -102,9 +102,9 @@ export default function Paiement() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <div>
-            <p className="text-[11px] font-black text-brand uppercase tracking-widest">Paiement</p>
+            <p className="text-[11px] font-bold text-brand uppercase tracking-wider">Paiement</p>
             <h1 className="text-3xl font-black text-slate-900 tracking-tight mt-1">Paiement sécurisé</h1>
-            <p className="text-xs font-semibold text-slate-400 mt-1 flex items-center gap-1.5">
+            <p className="text-xs font-medium text-slate-500 mt-1 flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-status-success" />
               Vos informations sont chiffrées et ne sont jamais stockées.
             </p>
@@ -112,7 +112,7 @@ export default function Paiement() {
 
           <Card className="p-6">
             <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="flex items-center gap-2 text-xs font-black text-slate-700 uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
                 <Lock className="w-4 h-4 text-brand" /> Carte bancaire
               </div>
 
@@ -183,7 +183,7 @@ export default function Paiement() {
               {type === 'sejour' ? <BedDouble className="w-4 h-4" /> : <Plane className="w-4 h-4" />}
             </span>
             <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                 {type === 'sejour' ? 'Séjour' : 'Vol'}
               </p>
               <p className="text-xs font-black text-slate-900">
@@ -216,7 +216,7 @@ export default function Paiement() {
           </div>
 
           <div className="flex justify-between items-baseline pt-4 border-t border-slate-100">
-            <span className="text-xs font-black text-slate-500 uppercase">À payer</span>
+            <span className="text-xs font-bold text-slate-500 uppercase">À payer</span>
             <span className="text-2xl font-black text-brand">{formatCurrency(total)}</span>
           </div>
 
@@ -229,7 +229,7 @@ export default function Paiement() {
           </div>
 
           <div className="bg-slate-50 p-4 rounded-xl">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
               Politique de remboursement
             </p>
             <p className="text-[11px] font-semibold text-slate-500 leading-relaxed">

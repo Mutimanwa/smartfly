@@ -84,7 +84,7 @@ export default function MesVoyages() {
                   <Badge variant={status.variant}>{status.label}</Badge>
                 </div>
                 <div className="absolute bottom-3 left-4 right-4">
-                  <p className="text-[10px] font-black text-white/70 uppercase tracking-widest">
+                  <p className="text-[10px] font-bold text-white/70 uppercase tracking-wider">
                     {referenceOf(reservation)}
                   </p>
                   <h2 className="text-base font-black text-white leading-tight mt-0.5">
@@ -94,7 +94,7 @@ export default function MesVoyages() {
               </div>
 
               <div className="p-5 flex-1 flex flex-col">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                   Réservé le {formatDate(reservation.createdAt)}
                 </p>
 
@@ -105,7 +105,7 @@ export default function MesVoyages() {
                         <Plane className="w-4 h-4" />
                       </span>
                       <div>
-                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
                           Vol {reservation.vol.flightNumber}
                         </p>
                         <p className="text-xs font-bold text-slate-700">
@@ -120,7 +120,7 @@ export default function MesVoyages() {
                         <BedDouble className="w-4 h-4" />
                       </span>
                       <div>
-                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
                           Hébergement
                         </p>
                         <p className="text-xs font-bold text-slate-700">

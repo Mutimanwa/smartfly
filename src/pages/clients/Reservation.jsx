@@ -126,11 +126,11 @@ export default function Reservation() {
 
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 border-b border-slate-200 pb-6">
         <div>
-          <p className="text-[11px] font-black text-brand uppercase tracking-widest">Voyageurs</p>
+          <p className="text-[11px] font-bold text-brand uppercase tracking-wider">Voyageurs</p>
           <h1 className="text-3xl font-black text-slate-900 tracking-tight mt-1">Votre réservation</h1>
         </div>
         <div className="text-left sm:text-right">
-          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
             Total estimé
           </span>
           <span className="text-3xl font-black text-slate-900 tracking-tight">
@@ -162,7 +162,7 @@ export default function Reservation() {
               {passengers.map((passenger, index) => (
                 <div key={index} className="p-4 rounded-xl bg-slate-50 border border-slate-100">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                       Voyageur {index + 1}
                     </span>
                     {passengers.length > 1 && (
@@ -286,7 +286,7 @@ export default function Reservation() {
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-linear-to-t from-navy/70 to-transparent" />
-              <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 bg-white/20 backdrop-blur text-white text-[10px] font-black px-3 py-1 rounded-lg uppercase tracking-widest">
+              <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 bg-white/20 backdrop-blur text-white text-[10px] font-bold px-3 py-1 rounded-lg uppercase tracking-wider">
                 {isVol ? <Plane className="w-3 h-3" /> : <BedDouble className="w-3 h-3" />}
                 {isVol ? 'Vol' : 'Séjour'}
               </span>
@@ -340,7 +340,7 @@ export default function Reservation() {
               </div>
 
               <div className="flex justify-between items-baseline pt-4 border-t border-slate-100">
-                <span className="text-xs font-black text-slate-500 uppercase">Total</span>
+                <span className="text-xs font-bold text-slate-500 uppercase">Total</span>
                 <span className="text-2xl font-black text-brand">{formatCurrency(total)}</span>
               </div>
             </div>

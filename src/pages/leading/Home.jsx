@@ -145,7 +145,7 @@ export default function Home() {
       <section id="services" className="max-w-6xl mx-auto px-6 py-20">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-black tracking-tight">Un service pensé pour vous</h2>
-          <p className="text-sm font-semibold text-slate-400 mt-2">
+          <p className="text-sm font-medium text-slate-500 mt-2">
             Tout ce dont vous avez besoin pour voyager sereinement.
           </p>
         </div>
@@ -161,7 +161,7 @@ export default function Home() {
                   <Icon className="w-5 h-5" />
                 </div>
                 <h3 className="text-sm font-black text-slate-900 mb-1">{service.title}</h3>
-                <p className="text-xs font-semibold text-slate-400 leading-relaxed">
+                <p className="text-xs font-medium text-slate-500 leading-relaxed">
                   {service.description}
                 </p>
               </div>
@@ -176,7 +176,7 @@ export default function Home() {
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-10">
             <div>
               <h2 className="text-3xl font-black tracking-tight">Destinations populaires</h2>
-              <p className="text-sm font-semibold text-slate-400 mt-2">
+              <p className="text-sm font-medium text-slate-500 mt-2">
                 Nos séjours les plus demandés ce mois-ci.
               </p>
             </div>
@@ -235,7 +235,7 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-slate-100 py-8">
-        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold text-slate-400">
+        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-500">
           <span>© {new Date().getFullYear()} SmartFly. Tous droits réservés.</span>
           <div className="flex items-center gap-5">
             <a href="#" className="hover:text-slate-700 transition-colors">Confidentialité</a>

@@ -138,7 +138,7 @@ export default function ClientDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/70 text-[11px] font-black text-slate-400 uppercase tracking-wider">
+                  <tr className="bg-slate-50/70 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     <th className="py-3 px-5">Type</th>
                     <th className="py-3 px-5">Détail</th>
                     <th className="py-3 px-5">Date</th>
@@ -245,7 +245,7 @@ export default function ClientDashboard() {
           )}
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200/70 shadow-sm">
-            <h3 className="text-[11px] font-black tracking-wider text-slate-400 uppercase mb-4">
+            <h3 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase mb-4">
               Actions rapides
             </h3>
             <div className="grid grid-cols-2 gap-3">

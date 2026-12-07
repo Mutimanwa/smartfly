@@ -8,7 +8,7 @@ export default function EmptyState({ icon: Icon, title, description, action, cla
       )}
       <h3 className="text-base font-black text-slate-900">{title}</h3>
       {description && (
-        <p className="text-xs font-semibold text-slate-400 max-w-sm mx-auto mt-2 leading-relaxed">
+        <p className="text-xs font-medium text-slate-500 max-w-sm mx-auto mt-2 leading-relaxed">
           {description}
         </p>
       )}

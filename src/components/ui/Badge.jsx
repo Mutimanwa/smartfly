@@ -10,7 +10,7 @@ const ICONS = {
 
 export default function Badge({ variant = 'info', children, className = '', showIcon = true }) {
   const baseStyles =
-    'inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-black rounded-full uppercase tracking-wider'
+    'inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold rounded-full uppercase tracking-wide'
 
   const variants = {
     success: 'bg-status-success/10 text-status-success',

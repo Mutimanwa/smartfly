@@ -146,7 +146,7 @@ export default function Register() {
         />
 
         <div className="flex flex-col gap-1 mt-1">
-          <label className="flex items-start gap-2.5 text-xs font-semibold text-slate-600 cursor-pointer select-none">
+          <label className="flex items-start gap-2.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
             <input
               type="checkbox"
               id="agreeTerms"
@@ -173,7 +173,7 @@ export default function Register() {
         </Button>
       </form>
 
-      <p className="text-center text-xs font-semibold text-slate-500 mt-6">
+      <p className="text-center text-xs font-medium text-slate-500 mt-6">
         Vous possédez déjà un compte ?{' '}
         <Link to="/auth/login" className="text-brand hover:underline font-bold">
           Se connecter

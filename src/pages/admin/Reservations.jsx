@@ -170,7 +170,7 @@ export default function Reservations() {
 
       <div className="bg-white border border-slate-200/70 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-black text-slate-400 uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
             <Filter className="w-3.5 h-3.5" /> Statut
           </span>
           <Tabs tabs={TABS} value={statusTab} onChange={setStatusTab} />

@@ -15,7 +15,7 @@ n'est jamais vrai.
 | Or | `#8B7343` (touches premium) |
 | Cartes | fond blanc, rayon ~16 px, bordure très légère, ombre douce |
 | Libellés | petites capitales, interlettrage large, gris `#94A3B8` |
-| Police | **Poppins uniquement** (graisses 300 à 900), y compris dans les champs de formulaire |
+| Police | **Poppins uniquement** (400 à 700), y compris dans les champs de formulaire |
 | Titres de page | violets dans l'en-tête (« Administration », « Bonjour, Julien ! ») |
 | Boutons | pilule/arrondi, indigo plein, ombre colorée |
 
@@ -43,6 +43,29 @@ n'est jamais vrai.
 | `Finances.png` | Gestion des finances (mini-barres KPI, transactions) | partiel (mini-barres absents) |
 | `Parametre.png` | Profil administrateur | aligné |
 | `Réservation.png` | Gestion des réservations (KPI, filtres pilule) | aligné |
+
+## Échelle de graisse
+
+Poppins paraît nettement plus gras que la plupart des sans-serif : à 900, un titre
+devient massif et un petit libellé en capitales devient illisible. La graisse est
+donc plafonnée à **700**, et l'échelle réelle est remappée dans `src/index.css` :
+
+| Classe Tailwind | Graisse réelle | Usage |
+|---|---|---|
+| `font-medium` | **400** | libellés, navigation, textes courants |
+| `font-semibold` | **500** | texte secondaire appuyé |
+| `font-bold` | **600** | boutons, labels, en-têtes de tableau |
+| `font-black` | **700** | titres uniquement — jamais au-delà |
+
+Trois règles associées :
+
+1. **Jamais de `font-black` sur un texte en capitales.** Les badges, en-têtes de
+   tableau et micro-libellés utilisent `font-bold` + `tracking-wide` : le gras
+   cumulé aux majuscules et à l'interlettrage rendait les libellés pâteux.
+2. **Les paragraphes restent en graisse 400.** Un paragraphe gris en `semibold`
+   (ancien 600) pesait plus lourd qu'un titre utile.
+3. **Google Fonts ne charge que 400, 500, 600 et 700.** Charger 800 et 900 était
+   inutile puisqu'ils ne sont plus produits par le CSS.
 
 ## Corrections appliquées
 

@@ -130,7 +130,7 @@ export default function VolsDisponibles() {
                   <Plane className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-black text-slate-400 tracking-wider uppercase">
+                  <p className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">
                     {vol.flightNumber}
                   </p>
                   <p className="text-sm font-black text-slate-900">{vol.airline}</p>
@@ -154,7 +154,7 @@ export default function VolsDisponibles() {
                     <PlaneTakeoff className="w-3.5 h-3.5 text-brand bg-white absolute -left-1" />
                     <PlaneLanding className="w-3.5 h-3.5 text-brand bg-white absolute -right-1" />
                   </div>
-                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider">
+                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
                     {formatDate(vol.departureAt)}
                   </span>
                 </div>

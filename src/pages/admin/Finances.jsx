@@ -191,7 +191,7 @@ export default function AdminFinances() {
                   {transaction.type === 'sejour' ? 'Séjour' : 'Vol'}
                 </span>
               </td>
-              <td className="px-6 py-4 text-xs font-semibold text-slate-600">
+              <td className="px-6 py-4 text-xs font-medium text-slate-600">
                 {transaction.details}
               </td>
               <td className="px-6 py-4 font-black text-slate-900">

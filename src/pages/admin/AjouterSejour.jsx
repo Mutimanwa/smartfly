@@ -85,7 +85,7 @@ function SejourForm({ initial, isEdit, sejourId, onCancel, onSaved }) {
             placeholder="Décrivez l'expérience unique de cet établissement..."
             value={form.description}
             onChange={handleChange}
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm font-semibold text-slate-900 placeholder-slate-400 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/10 focus:outline-none resize-none"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/10 focus:outline-none resize-none"
           />
         </div>
 

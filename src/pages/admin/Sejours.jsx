@@ -172,7 +172,7 @@ export default function AdminSejours() {
 
               <div className="mt-auto pt-4 flex items-end justify-between">
                 <div>
-                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-wider">
+                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
                     Prix / personne
                   </p>
                   <p className="text-base font-black text-brand">{formatCurrency(sejour.price)}</p>

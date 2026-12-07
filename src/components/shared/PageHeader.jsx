@@ -21,7 +21,7 @@ export default function PageHeader({ title, subtitle, breadcrumb = [], actions }
           </div>
         )}
         <h1 className="text-2xl font-black text-slate-900 tracking-tight">{title}</h1>
-        {subtitle && <p className="text-xs font-semibold text-slate-400 mt-1">{subtitle}</p>}
+        {subtitle && <p className="text-xs font-medium text-slate-500 mt-1">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
     </div>

@@ -224,7 +224,7 @@ export default function Parametres() {
 
             <div className="space-y-5">
               <div>
-                <p className="text-[11px] font-black text-slate-500 uppercase tracking-wider mb-2">
+                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
                   Thème
                 </p>
                 <div className="grid grid-cols-3 gap-2">
@@ -251,7 +251,7 @@ export default function Parametres() {
               </div>
 
               <div>
-                <p className="text-[11px] font-black text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                   <Bell className="w-3.5 h-3.5" /> Notifications
                 </p>
                 <div className="space-y-2.5">

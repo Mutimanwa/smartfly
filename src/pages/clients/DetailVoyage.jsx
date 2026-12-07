@@ -92,7 +92,7 @@ export default function DetailVoyage() {
                       <Plane className="w-4 h-4" />
                     </span>
                   </div>
-                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
                     {vol.flightNumber}
                   </span>
                 </div>
@@ -107,17 +107,17 @@ export default function DetailVoyage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-6 mt-6 border-t border-slate-100">
                 <div className="p-3 bg-slate-50 rounded-xl">
-                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Date</p>
+                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Date</p>
                   <p className="text-xs font-black text-slate-900 mt-0.5">
                     {formatDate(vol.departureAt)}
                   </p>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-xl">
-                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Porte</p>
+                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Porte</p>
                   <p className="text-xs font-black text-slate-900 mt-0.5">{vol.gate || '—'}</p>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-xl">
-                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
                     Appareil
                   </p>
                   <p className="text-xs font-black text-slate-900 mt-0.5">{vol.aircraft || '—'}</p>
@@ -151,7 +151,7 @@ export default function DetailVoyage() {
                     </p>
                   </div>
                   {sejour.description && (
-                    <p className="text-xs font-semibold text-slate-500 leading-relaxed">
+                    <p className="text-xs font-medium text-slate-500 leading-relaxed">
                       {sejour.description}
                     </p>
                   )}
@@ -188,7 +188,7 @@ export default function DetailVoyage() {
 
         <div className="space-y-6">
           <div className="bg-navy rounded-2xl p-6 text-white space-y-5">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-white/60">
+            <h3 className="text-[10px] font-bold uppercase tracking-wider text-white/60">
               Récapitulatif financier
             </h3>
             <div className="space-y-3 text-xs font-bold">
@@ -215,12 +215,12 @@ export default function DetailVoyage() {
                 </div>
               )}
               <div className="pt-3 mt-3 border-t border-white/10 flex items-baseline justify-between">
-                <span className="text-[10px] font-black uppercase">Total</span>
+                <span className="text-[10px] font-bold uppercase">Total</span>
                 <span className="text-2xl font-black">{formatCurrency(reservation.total)}</span>
               </div>
             </div>
             <div className="bg-white/10 rounded-xl p-3">
-              <p className="text-[9px] font-black uppercase tracking-widest text-white/60 mb-0.5">
+              <p className="text-[9px] font-bold uppercase tracking-wider text-white/60 mb-0.5">
                 Statut du dossier
               </p>
               <p className="text-xs font-bold">{status.label}</p>

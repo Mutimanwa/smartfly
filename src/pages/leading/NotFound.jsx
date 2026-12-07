@@ -18,7 +18,7 @@ export default function NotFound({ variant = 'notfound' }) {
         <h1 className="text-3xl font-black text-slate-900 tracking-tight mb-2">
           {isUnauthorized ? 'Accès non autorisé' : 'Page introuvable'}
         </h1>
-        <p className="text-sm font-semibold text-slate-400 mb-8">
+        <p className="text-sm font-medium text-slate-500 mb-8">
           {isUnauthorized
             ? "Votre rôle ne permet pas d'accéder à cette section."
             : "La page que vous cherchez n'existe pas ou a été déplacée."}

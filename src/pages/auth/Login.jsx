@@ -100,7 +100,7 @@ export default function Login() {
         <p>Client : client@smartfly.com / password123</p>
       </div>
 
-      <p className="text-center text-xs font-semibold text-slate-500 mt-8">
+      <p className="text-center text-xs font-medium text-slate-500 mt-8">
         Nouveau sur SmartFly ?{' '}
         <Link to="/auth/register" className="text-brand hover:underline">
           Créer un compte gratuitement

@@ -25,7 +25,7 @@ export default function Modal({ open, onClose, title, description, children, foo
         <div className="flex items-start justify-between gap-4 p-6 border-b border-slate-100">
           <div>
             <h2 className="text-lg font-black text-slate-900">{title}</h2>
-            {description && <p className="text-xs font-semibold text-slate-400 mt-1">{description}</p>}
+            {description && <p className="text-xs font-medium text-slate-500 mt-1">{description}</p>}
           </div>
           <button
             type="button"

@@ -21,10 +21,17 @@
   --color-status-pending-fg: #3B4FE4; /* Violet (texte « En attente », maquette) */
   --color-status-danger: #EF4444;  /* Rouge (Annulé / En retard) */
 
-  /* Typographie — Poppins est la seule police du produit */
+  /* Typographie — Poppins est la seule police du produit.
+     Échelle de graisse volontairement adoucie : Poppins rend très gras.
+     L'interface ne doit jamais utiliser au-delà de 700. */
   --font-sans: "Poppins", system-ui, sans-serif;
   --font-title: "Poppins", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; /* références de dossier */
+  --font-weight-medium: 400;    /* libellés, navigation */
+  --font-weight-semibold: 500;  /* textes secondaires appuyés */
+  --font-weight-bold: 600;      /* éléments interactifs, labels */
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;     /* titres : maximum autorisé */
 
   /* Animations */
   --animate-fade-in: fade-in 0.45s ease-out both;
