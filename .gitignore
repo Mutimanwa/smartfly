@@ -38,3 +38,7 @@ ANALYSE.md
 
 # Harnais de vérification E2E local (jsdom, non versionné)
 .verify/
+
+# Figma : le token ne doit jamais être versionné, ni les exports locaux
+.figma-token
+figma-export/

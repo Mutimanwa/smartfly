@@ -81,6 +81,15 @@ Les données sont réinitialisées à chaque redémarrage. Ce mock est uniquemen
 
 ---
 
+## Maquette Figma
+
+Le design de référence (fichier privé `Xc9ZVYYB241kMMHtbLyOYu`) se branche au projet
+avec un **token d'accès personnel Figma** : reportez-vous à
+[docs/figma.md](docs/figma.md), puis lancez `npm run figma` pour exporter
+l'arborescence et les tokens de design dans `figma-export/` (gitignoré).
+
+---
+
 ## Vérification de bout en bout
 
 Le parcours complet (accueil → inscription → connexion → catalogues → tunnel de
