@@ -15,6 +15,7 @@ n'est jamais vrai.
 | Or | `#8B7343` (touches premium) |
 | Cartes | fond blanc, rayon ~16 px, bordure très légère, ombre douce |
 | Libellés | petites capitales, interlettrage large, gris `#94A3B8` |
+| Police | **Poppins uniquement** (graisses 300 à 900), y compris dans les champs de formulaire |
 | Titres de page | violets dans l'en-tête (« Administration », « Bonjour, Julien ! ») |
 | Boutons | pilule/arrondi, indigo plein, ombre colorée |
 

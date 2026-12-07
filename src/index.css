@@ -21,9 +21,10 @@
   --color-status-pending-fg: #3B4FE4; /* Violet (texte « En attente », maquette) */
   --color-status-danger: #EF4444;  /* Rouge (Annulé / En retard) */
 
-  /* Typographie */
-  --font-sans: "Lato", system-ui, sans-serif;
+  /* Typographie — Poppins est la seule police du produit */
+  --font-sans: "Poppins", system-ui, sans-serif;
   --font-title: "Poppins", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; /* références de dossier */
 
   /* Animations */
   --animate-fade-in: fade-in 0.45s ease-out both;
@@ -60,6 +61,12 @@
 
   h1, h2, h3, h4 {
     @apply font-title;
+  }
+
+  /* Les champs de formulaire n'héritent pas de la police par défaut :
+     on l'impose pour que Poppins s'applique aussi aux saisies. */
+  input, select, textarea, button {
+    font-family: inherit;
   }
 }
 

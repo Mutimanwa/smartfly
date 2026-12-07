@@ -232,6 +232,6 @@ backend/
 
 ## Choix de conception
 
-- **Design system unique** : palette de marque (`brand`, `navy`, `gold`), typographies Poppins/Lato, composants réutilisables, aucun emoji décoratif (icônes `lucide-react` uniquement).
+- **Design system unique** : palette de marque (`brand`, `navy`, `gold`), typographie unique **Poppins**, composants réutilisables, aucun emoji décoratif (icônes `lucide-react` uniquement).
 - **Confiance serveur** : les montants, statuts et références sont produits par l'API.
 - **États explicites** : chaque écran gère chargement, erreur et vide.

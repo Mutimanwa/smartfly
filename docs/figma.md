@@ -88,7 +88,7 @@ Résultat dans `figma-export/` :
 ### Utiliser le résultat dans le projet
 
 Les tokens de design de l'application vivent dans `src/index.css` (palette brand,
-navy, gold, statut, polices Poppins/Lato, rayons, ombres). L'import sert à les
+navy, gold, statut, police unique **Poppins**, rayons, ombres). L'import sert à les
 **recouper** avec ceux de la maquette :
 
 ```bash
