@@ -118,6 +118,7 @@ corrigées figurent dans [VERIFICATION.md](VERIFICATION.md).
 | `npm run backend` | API Express en mode watch |
 | `npm run seed` | Réinitialise et alimente la base |
 | `npm run mock` | API de démonstration en mémoire |
+| `npm run test:backend` | Tests unitaires du backend (`node --test`) |
 
 ### Backend
 | Commande | Effet |

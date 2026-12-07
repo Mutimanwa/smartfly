@@ -11,7 +11,8 @@
     "backend": "npm --prefix backend run dev",
     "seed": "npm --prefix backend run seed",
     "mock": "npm --prefix backend run mock",
-    "figma": "node scripts/figma.mjs"
+    "figma": "node scripts/figma.mjs",
+    "test:backend": "npm --prefix backend test"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.0",

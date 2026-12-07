@@ -2,9 +2,9 @@ import Reservation, { RESERVATION_STATUSES } from '../models/Reservation.js'
 import Vol from '../models/Vol.js'
 import Sejour from '../models/Sejour.js'
 import { buildReference, computeTotal } from '../utils/pricing.js'
+import { ownerIdOf, canAccessOwnedDocument } from '../utils/ownership.js'
 
-const canAccess = (reservation, user) =>
-  user.role === 'admin' || reservation.user?.toString() === user.id
+const canAccess = (reservation, user) => canAccessOwnedDocument(reservation, user)
 
 // Client : créer une réservation liée soit à un vol, soit à un séjour.
 // Le total et le statut sont toujours calculés/imposés côté serveur.
@@ -145,7 +145,7 @@ export const cancelMyReservation = async (req, res, next) => {
   try {
     const reservation = await Reservation.findById(req.params.id)
     if (!reservation) return res.status(404).json({ message: 'Réservation introuvable' })
-    if (reservation.user?.toString() !== req.user.id) {
+    if (ownerIdOf(reservation.user) !== String(req.user.id)) {
       return res.status(403).json({ message: 'Accès refusé à cette réservation' })
     }
     if (reservation.status === 'cancelled') {

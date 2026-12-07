@@ -46,6 +46,16 @@ src/
 - `POST /api/reservations` ignore les champs `total` et `status` envoyés par le client.
 - `GET /api/sejours/admin` est déclaré **avant** `/:id` pour éviter les conflits de routage.
 
+## Tests
+
+```bash
+npm test              # depuis backend/ (ou npm run test:backend à la racine)
+```
+
+`node --test` sans dépendance externe. Les tests couvrent les règles d'accès aux
+documents (propriétaire, autre client, administrateur) — voir
+`test/ownership.test.js`.
+
 ## Comptes du seed
 
 | Rôle | Email | Mot de passe |
