@@ -17,6 +17,7 @@ import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import Card from '../../components/ui/Card'
 import { LoadingState, ErrorState } from '../../components/shared/StateMessage'
+import CheckoutSteps from '../../components/shared/CheckoutSteps'
 import { api } from '../../services/api'
 import {
   formatCurrency,
@@ -121,9 +122,11 @@ export default function Reservation() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 animate-fade-in">
+      <CheckoutSteps current={1} />
+
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 border-b border-slate-200 pb-6">
         <div>
-          <p className="text-[11px] font-black text-brand uppercase tracking-widest">Étape 1 · Voyageurs</p>
+          <p className="text-[11px] font-black text-brand uppercase tracking-widest">Voyageurs</p>
           <h1 className="text-3xl font-black text-slate-900 tracking-tight mt-1">Votre réservation</h1>
         </div>
         <div className="text-left sm:text-right">

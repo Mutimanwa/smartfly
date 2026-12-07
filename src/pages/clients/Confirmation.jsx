@@ -4,6 +4,7 @@ import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
 import { LoadingState, ErrorState } from '../../components/shared/StateMessage'
+import CheckoutSteps from '../../components/shared/CheckoutSteps'
 import useFetch from '../../hooks/useFetch'
 import {
   formatCurrency,
@@ -38,7 +39,9 @@ export default function Confirmation() {
   const isSejour = Boolean(reservation.sejour)
 
   return (
-    <div className="max-w-lg mx-auto py-8 space-y-6 animate-scale-up">
+    <div className="max-w-2xl mx-auto py-8 space-y-6 animate-scale-up">
+      <CheckoutSteps current={3} />
+
       <div className="text-center">
         <div className="w-20 h-20 bg-emerald-50 text-emerald-500 border border-emerald-100 rounded-3xl mx-auto flex items-center justify-center mb-5">
           <CircleCheck className="w-9 h-9" />

@@ -14,6 +14,7 @@ import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import Card from '../../components/ui/Card'
 import { LoadingState, ErrorState } from '../../components/shared/StateMessage'
+import CheckoutSteps from '../../components/shared/CheckoutSteps'
 import { api } from '../../services/api'
 import { formatCurrency } from '../../lib/format'
 
@@ -95,84 +96,86 @@ export default function Paiement() {
   if (loadError) return <ErrorState message={loadError} />
 
   return (
-    <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
-      <div className="lg:col-span-2 space-y-6">
-        <div>
-          <p className="text-[11px] font-black text-brand uppercase tracking-widest">Étape 2 · Paiement</p>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight mt-1">Paiement sécurisé</h1>
-          <p className="text-xs font-semibold text-slate-400 mt-1 flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-status-success" />
-            Vos informations sont chiffrées et ne sont jamais stockées.
-          </p>
+    <div className="max-w-5xl mx-auto space-y-6 animate-fade-in">
+      <CheckoutSteps current={2} />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <div>
+            <p className="text-[11px] font-black text-brand uppercase tracking-widest">Paiement</p>
+            <h1 className="text-3xl font-black text-slate-900 tracking-tight mt-1">Paiement sécurisé</h1>
+            <p className="text-xs font-semibold text-slate-400 mt-1 flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-status-success" />
+              Vos informations sont chiffrées et ne sont jamais stockées.
+            </p>
+          </div>
+
+          <Card className="p-6">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="flex items-center gap-2 text-xs font-black text-slate-700 uppercase tracking-wider">
+                <Lock className="w-4 h-4 text-brand" /> Carte bancaire
+              </div>
+
+              <Input
+                id="cardNumber"
+                label="Numéro de carte"
+                icon={CreditCard}
+                placeholder="4242 4242 4242 4242"
+                value={form.cardNumber}
+                onChange={handleChange}
+                disabled={submitting}
+              />
+              <Input
+                id="holder"
+                label="Titulaire de la carte"
+                placeholder="Julien Lahaye"
+                value={form.holder}
+                onChange={handleChange}
+                disabled={submitting}
+              />
+              <div className="grid grid-cols-2 gap-4">
+                <Input
+                  id="expiry"
+                  label="Expiration"
+                  placeholder="MM/AA"
+                  value={form.expiry}
+                  onChange={handleChange}
+                  disabled={submitting}
+                />
+                <Input
+                  id="cvc"
+                  label="CVC"
+                  placeholder="123"
+                  value={form.cvc}
+                  onChange={handleChange}
+                  disabled={submitting}
+                />
+              </div>
+
+              {payError && (
+                <div className="flex items-center gap-2 bg-rose-50 border border-rose-100 text-rose-700 px-4 py-3 rounded-xl text-xs font-semibold">
+                  <AlertCircle className="w-4 h-4" /> {payError}
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+                <Button type="submit" loading={submitting} size="lg" className="w-full sm:w-auto sm:flex-1">
+                  {submitting ? 'Traitement...' : `Payer ${formatCurrency(total)}`}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  icon={ArrowLeft}
+                  onClick={() => navigate(-1)}
+                  disabled={submitting}
+                >
+                  Retour
+                </Button>
+              </div>
+            </form>
+          </Card>
         </div>
 
-        <Card className="p-6">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="flex items-center gap-2 text-xs font-black text-slate-700 uppercase tracking-wider">
-              <Lock className="w-4 h-4 text-brand" /> Carte bancaire
-            </div>
-
-            <Input
-              id="cardNumber"
-              label="Numéro de carte"
-              icon={CreditCard}
-              placeholder="4242 4242 4242 4242"
-              value={form.cardNumber}
-              onChange={handleChange}
-              disabled={submitting}
-            />
-            <Input
-              id="holder"
-              label="Titulaire de la carte"
-              placeholder="Julien Lahaye"
-              value={form.holder}
-              onChange={handleChange}
-              disabled={submitting}
-            />
-            <div className="grid grid-cols-2 gap-4">
-              <Input
-                id="expiry"
-                label="Expiration"
-                placeholder="MM/AA"
-                value={form.expiry}
-                onChange={handleChange}
-                disabled={submitting}
-              />
-              <Input
-                id="cvc"
-                label="CVC"
-                placeholder="123"
-                value={form.cvc}
-                onChange={handleChange}
-                disabled={submitting}
-              />
-            </div>
-
-            {payError && (
-              <div className="flex items-center gap-2 bg-rose-50 border border-rose-100 text-rose-700 px-4 py-3 rounded-xl text-xs font-semibold">
-                <AlertCircle className="w-4 h-4" /> {payError}
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-              <Button type="submit" loading={submitting} size="lg" className="w-full sm:w-auto sm:flex-1">
-                {submitting ? 'Traitement...' : `Payer ${formatCurrency(total)}`}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                icon={ArrowLeft}
-                onClick={() => navigate(-1)}
-                disabled={submitting}
-              >
-                Retour
-              </Button>
-            </div>
-          </form>
-        </Card>
-      </div>
-
-      <div className="lg:pt-16">
         <div className="space-y-6">
         <Card className="p-6 sticky top-24 space-y-5">
           <div className="flex items-center gap-2">
@@ -249,7 +252,7 @@ export default function Paiement() {
           </div>
         </Card>
         </div>
-      </div>
+    </div>
     </div>
   )
 }
