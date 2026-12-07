@@ -11,7 +11,26 @@ Un fichier privé ne peut pas être lu sans **token d'accès personnel** : c'est
 « code » nécessaire. Il n'y a rien à installer en plus, rien à héberger, aucun
 client secret à générer.
 
-## 1. Générer le token dans Figma
+## Option A — Connecter Figma à Arena (recommandé, sans token)
+
+C'est la voie la plus directe : Arena se branche sur votre compte Figma et je peux
+lire le fichier directement, sans token ni script.
+
+1. Dans cette conversation, ouvrez le sélecteur d'applications (**Connected apps**).
+2. Activez **Figma** (ou « Connecter Figma »), puis autorisez l'accès en lecture.
+3. Revenez ici et écrivez simplement « figma connecté ».
+
+Je vérifie alors le branchement, je liste les pages et frames du fichier et je
+compare ses tokens de design (couleurs, typographies) avec ceux de l'application.
+
+À savoir : l'application doit être **activée pour cette conversation** (un compte
+Figma déjà connecté mais désactivé apparaît comme « non connecté »). Si Figma
+n'apparaît pas dans la liste, c'est qu'il n'est pas encore relié à votre compte
+Arena — il faut d'abord l'ajouter depuis les réglages d'applications.
+
+## Option B — Token d'accès personnel (si vous préférez le script)
+
+### Générer le token dans Figma
 
 1. Ouvrez Figma, cliquez sur **votre avatar** en haut à droite → **Settings**.
 2. Onglet **Security**.
@@ -31,7 +50,7 @@ client secret à générer.
 > Le token est lié à **votre compte**, pas au fichier. Il ne fonctionne que si ce
 > compte a accès au fichier (propriétaire, éditeur ou invité sur le fichier).
 
-## 2. Déposer le token dans le dépôt
+### Déposer le token dans le dépôt
 
 À la racine du dépôt, créez le fichier `.figma-token` :
 
@@ -48,7 +67,7 @@ export FIGMA_TOKEN=figd_votre_token
 Ce fichier est **déjà gitignoré**, et le dossier d'export `figma-export/` aussi.
 Un secret ne peut donc pas partir dans un commit.
 
-## 3. Lancer l'import
+### Lancer l'import
 
 ```bash
 npm run figma                  # arborescence + tokens de design
@@ -66,7 +85,7 @@ Résultat dans `figma-export/` :
 | `file.json` | réponse brute de l'API | réutilisable par un autre outil |
 | `node-6-920.json` | détail d'une frame | inspecter une carte ou un bouton précis |
 
-## 4. Utiliser le résultat dans le projet
+### Utiliser le résultat dans le projet
 
 Les tokens de design de l'application vivent dans `src/index.css` (palette brand,
 navy, gold, statut, polices Poppins/Lato, rayons, ombres). L'import sert à les
