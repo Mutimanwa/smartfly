@@ -14,7 +14,7 @@ export default function Badge({ variant = 'info', children, className = '', show
 
   const variants = {
     success: 'bg-status-success/10 text-status-success',
-    warning: 'bg-status-warning/10 text-status-warning',
+    warning: 'bg-status-pending-bg text-status-pending-fg',
     danger: 'bg-status-danger/10 text-status-danger',
     info: 'bg-brand-light text-brand',
     neutral: 'bg-slate-100 text-slate-600',

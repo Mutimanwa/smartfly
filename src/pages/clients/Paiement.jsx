@@ -8,6 +8,7 @@ import {
   AlertCircle,
   Plane,
   BedDouble,
+  Headset,
 } from 'lucide-react'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
@@ -172,6 +173,7 @@ export default function Paiement() {
       </div>
 
       <div className="lg:pt-16">
+        <div className="space-y-6">
         <Card className="p-6 sticky top-24 space-y-5">
           <div className="flex items-center gap-2">
             <span className="w-9 h-9 rounded-lg bg-brand-light text-brand flex items-center justify-center">
@@ -215,6 +217,14 @@ export default function Paiement() {
             <span className="text-2xl font-black text-brand">{formatCurrency(total)}</span>
           </div>
 
+          <div className="bg-emerald-50/70 border border-emerald-100 p-4 rounded-xl flex gap-3">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+            <p className="text-[11px] font-semibold text-emerald-800 leading-relaxed">
+              Paiement sécurisé par cryptage SSL 256 bits. Vos données bancaires ne sont jamais
+              stockées.
+            </p>
+          </div>
+
           <div className="bg-slate-50 p-4 rounded-xl">
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
               Politique de remboursement
@@ -225,6 +235,20 @@ export default function Paiement() {
             </p>
           </div>
         </Card>
+
+        {/* Panneau d'aide — maquette « Besoin d'aide ? » */}
+        <Card className="p-5 flex items-start gap-3.5">
+          <span className="w-9 h-9 rounded-lg bg-brand-light text-brand flex items-center justify-center shrink-0">
+            <Headset className="w-4 h-4" />
+          </span>
+          <div>
+            <p className="text-sm font-black text-slate-900">Besoin d'aide ?</p>
+            <p className="text-[11px] font-semibold text-slate-500 leading-relaxed mt-0.5">
+              Notre service client est disponible 24/7 pour vous assister.
+            </p>
+          </div>
+        </Card>
+        </div>
       </div>
     </div>
   )

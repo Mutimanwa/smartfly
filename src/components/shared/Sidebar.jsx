@@ -7,9 +7,10 @@ import {
   CalendarCheck,
   Wallet,
   Settings,
-  Map,
   LogOut,
   Luggage,
+  Plus,
+  CircleUser,
 } from 'lucide-react'
 import { useAuth } from '../../context/auth'
 
@@ -28,7 +29,7 @@ const MENUS = {
     { label: 'Réserver un vol', path: '/client/vols', icon: Plane },
     { label: 'Réserver un séjour', path: '/client/sejours', icon: BedDouble },
     { label: 'Mes voyages', path: '/client/voyages', icon: Luggage },
-    { label: 'Mon profil', path: '/client/parametres', icon: Map },
+    { label: 'Mon profil', path: '/client/parametres', icon: CircleUser },
   ],
 }
 
@@ -86,7 +87,16 @@ export default function Sidebar({ role = 'client' }) {
         </nav>
       </div>
 
-      <div className="p-4 border-t border-slate-50 bg-slate-50/40">
+      <div className="p-4 space-y-2 border-t border-slate-50">
+        <Link
+          to={role === 'admin' ? '/admin/reservations' : '/client/vols'}
+          className="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-brand-light text-brand text-xs font-black hover:bg-brand/10 transition-colors"
+        >
+          <span className="w-6 h-6 rounded-full bg-white/70 flex items-center justify-center shrink-0">
+            <Plus className="w-3.5 h-3.5" />
+          </span>
+          {role === 'admin' ? 'Nouveau dossier' : 'Réserver un vol'}
+        </Link>
         <button
           type="button"
           onClick={handleLogout}

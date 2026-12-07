@@ -64,7 +64,7 @@ export default function AdminDashboard() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {kpis.map((kpi) => {
+        {kpis.map((kpi, index) => {
           const Icon = KPI_ICONS[kpi.iconKey] || Wallet
           return (
             <StatCard
@@ -75,6 +75,7 @@ export default function AdminDashboard() {
               trendDirection={kpi.trendDirection}
               icon={Icon}
               iconBg={kpi.iconBg}
+              variant={index === 0 ? 'brand' : 'default'}
             />
           )
         })}

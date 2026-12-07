@@ -81,6 +81,13 @@ Les données sont réinitialisées à chaque redémarrage. Ce mock est uniquemen
 
 ---
 
+## Design de référence
+
+Les maquettes 1440 px du dossier `maquette/` fixent la charte (indigo `#3B4FE4`,
+lavande, navy, or, cartes blanches à grand rayon, libellés en petites capitales).
+Les écarts corrigés et les conventions à suivre sont décrits dans
+[docs/design.md](docs/design.md).
+
 ## Maquette Figma
 
 Le design de référence (fichier privé `Xc9ZVYYB241kMMHtbLyOYu`) se branche au projet

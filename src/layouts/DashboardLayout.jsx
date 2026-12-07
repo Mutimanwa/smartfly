@@ -5,6 +5,14 @@ import Sidebar from '../components/shared/Sidebar'
 import { useAuth } from '../context/auth'
 import { initialsOf } from '../lib/format'
 
+// Nom court façon maquette : « Julien L. »
+const shortName = (name = '') => {
+  const [first = '', ...rest] = name.trim().split(/\s+/)
+  if (!rest.length) return first || 'Utilisateur'
+  const last = rest[rest.length - 1]
+  return `${first} ${last.charAt(0).toUpperCase()}.`
+}
+
 const SECTION_LABELS = [
   { prefix: '/admin', label: 'Administration' },
   { prefix: '/client', label: 'Espace voyageur' },
@@ -61,22 +69,26 @@ export default function DashboardLayout({ children }) {
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="min-w-0">
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+            <div className="min-w-0 flex items-center gap-6">
+              <h2 className="text-xl font-black text-brand tracking-tight truncate">
+                {user?.role === 'admin'
+                  ? 'Administration'
+                  : `Bonjour, ${(user?.name || 'Voyageur').split(' ')[0]} !`}
+              </h2>
+              <span className="hidden xl:inline text-[10px] font-black text-slate-300 uppercase tracking-widest">
                 {section?.label || 'SmartFly'}
-              </p>
-              <p className="text-sm font-bold text-slate-800 truncate">
-                {user?.role === 'admin' ? 'Console d’administration' : 'Mon espace de voyage'}
-              </p>
+              </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">
-                <p className="text-sm font-bold text-slate-800">{user?.name || 'Utilisateur'}</p>
-                <p className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">
-                  {user?.role === 'admin' ? 'Administrateur' : 'Voyageur'}
+                <p className="text-sm font-bold text-slate-800 leading-tight">
+                  {shortName(user?.name)}
+                </p>
+                <p className="text-[10px] font-bold text-slate-400 tracking-wider">
+                  {user?.role === 'admin' ? 'Directeur agence' : 'Voyageur Gold'}
                 </p>
               </div>
               <div className="w-10 h-10 rounded-full bg-brand text-white flex items-center justify-center font-black text-xs">

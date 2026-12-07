@@ -16,7 +16,9 @@
 
   /* Statuts */
   --color-status-success: #10B981; /* Vert (Confirmé / Payé) */
-  --color-status-warning: #F59E0B; /* Orange (En attente) */
+  --color-status-warning: #F59E0B; /* Orange (alerte secondaire, icônes) */
+  --color-status-pending-bg: #EEF0FF; /* Lavande (badge « En attente », maquette) */
+  --color-status-pending-fg: #3B4FE4; /* Violet (texte « En attente », maquette) */
   --color-status-danger: #EF4444;  /* Rouge (Annulé / En retard) */
 
   /* Typographie */

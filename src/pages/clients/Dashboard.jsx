@@ -65,8 +65,8 @@ export default function ClientDashboard() {
           title="Voyages réservés"
           value={list.length}
           icon={Plane}
+          variant="brand"
           description={`${confirmedTrips.length} confirmé(s)`}
-          iconBg="bg-brand-light text-brand"
         />
         <StatCard
           title="En attente"
