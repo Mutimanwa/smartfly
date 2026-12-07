@@ -1,302 +1,332 @@
-import { useEffect, useState } from 'react';
-import { api } from '../../services/api';
-import { 
-  Plane, 
-  Hotel, 
-  Eye, 
-  Download, 
-  ClipboardList, 
-  Clock, 
-  CheckCircle2, 
-  Euro, 
+import { useMemo, useState } from 'react'
+import {
+  Plane,
+  BedDouble,
+  ClipboardList,
+  Clock,
+  CircleCheck,
+  Wallet,
+  Search,
   Filter,
-  ChevronLeft,
-  ChevronRight,
-  SlidersHorizontal
-} from 'lucide-react';
+  Eye,
+  Download,
+} from 'lucide-react'
+import Badge from '../../components/ui/Badge'
+import Button from '../../components/ui/Button'
+import Tabs from '../../components/ui/Tabs'
+import StatCard from '../../components/shared/StatCard'
+import PageHeader from '../../components/shared/PageHeader'
+import Table from '../../components/shared/Table'
+import Modal from '../../components/ui/Modal'
+import { LoadingState, ErrorState } from '../../components/shared/StateMessage'
+import useFetch from '../../hooks/useFetch'
+import { api } from '../../services/api'
+import {
+  formatCurrency,
+  formatDate,
+  formatShortDate,
+  referenceOf,
+  RESERVATION_STATUS,
+} from '../../lib/format'
+
+const TABS = [
+  { value: 'all', label: 'Toutes' },
+  { value: 'pending', label: 'En attente' },
+  { value: 'confirmed', label: 'Confirmées' },
+  { value: 'cancelled', label: 'Annulées' },
+]
+
+const TYPE_TABS = [
+  { value: 'all', label: 'Tous types' },
+  { value: 'vol', label: 'Vols', icon: Plane },
+  { value: 'sejour', label: 'Séjours', icon: BedDouble },
+]
 
 export default function Reservations() {
-  // --- États pour les données de l'API ---
-  const [reservations, setReservations] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { data, loading, error, reload, setData } = useFetch('/reservations/admin')
+  const [statusTab, setStatusTab] = useState('all')
+  const [typeTab, setTypeTab] = useState('all')
+  const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState(null)
+  const [updating, setUpdating] = useState(null)
 
-  /**
-   * Chargement initial des réservations
-   */
-  useEffect(() => {
-    let mounted = true;
-    api.get('/reservations/admin')
-      .then(data => {
-        if (!mounted) return;
-        setReservations(Array.isArray(data) ? data : []);
-      })
-      .catch(err => {
-        if (!mounted) return;
-        setError(err?.message || "Erreur lors du chargement des réservations");
-      })
-      .finally(() => {
-        if (!mounted) return;
-        setLoading(false);
-      });
-    return () => { mounted = false; };
-  }, []);
+  const reservations = useMemo(() => data || [], [data])
 
-  /**
-   * Met à jour le statut d'une réservation (Confirme, En attente, Annule)
-   */
-  const updateStatus = async (id, newStatus) => {
+  const kpis = useMemo(() => {
+    const revenue = reservations
+      .filter((r) => r.status !== 'cancelled')
+      .reduce((sum, r) => sum + (r.total || 0), 0)
+    const confirmed = reservations.filter((r) => r.status === 'confirmed').length
+    const pending = reservations.filter((r) => r.status === 'pending').length
+    return [
+      {
+        title: 'Total réservations',
+        value: reservations.length,
+        icon: ClipboardList,
+        iconBg: 'bg-brand-light text-brand',
+        description: `${reservations.filter((r) => r.vol).length} vol(s) · ${reservations.filter((r) => r.sejour).length} séjour(s)`,
+      },
+      {
+        title: 'Revenus générés',
+        value: formatCurrency(revenue),
+        icon: Wallet,
+        iconBg: 'bg-emerald-50 text-emerald-600',
+        description: 'Hors annulations',
+      },
+      {
+        title: 'Confirmées',
+        value: confirmed,
+        icon: CircleCheck,
+        iconBg: 'bg-teal-50 text-teal-600',
+        description: `${reservations.length > 0 ? Math.round((confirmed / reservations.length) * 100) : 0}% du total`,
+      },
+      {
+        title: 'En attente',
+        value: pending,
+        icon: Clock,
+        iconBg: 'bg-amber-50 text-amber-600',
+        description: 'Action admin requise',
+      },
+    ]
+  }, [reservations])
+
+  const filtered = useMemo(() => {
+    return reservations.filter((reservation) => {
+      const matchStatus = statusTab === 'all' || reservation.status === statusTab
+      const matchType =
+        typeTab === 'all' ||
+        (typeTab === 'vol' ? Boolean(reservation.vol) : Boolean(reservation.sejour))
+      const haystack = `${referenceOf(reservation)} ${reservation.user?.name || ''} ${
+        reservation.user?.email || ''
+      } ${reservation.sejour?.title || ''} ${reservation.vol?.destination || ''}`
+      const matchQuery = !query || haystack.toLowerCase().includes(query.toLowerCase())
+      return matchStatus && matchType && matchQuery
+    })
+  }, [reservations, statusTab, typeTab, query])
+
+  const updateStatus = async (id, status) => {
+    setUpdating(id)
     try {
-      await api.patch(`/reservations/${id}/status`, { status: newStatus });
-      setReservations(prev => prev.map(res =>
-        res._id === id ? { ...res, status: newStatus } : res
-      ));
+      const updated = await api.patch(`/reservations/${id}/status`, { status })
+      setData((prev) => (prev || []).map((r) => (r._id === id ? { ...r, ...updated } : r)))
+      setSelected((prev) => (prev && prev._id === id ? { ...prev, ...updated } : prev))
     } catch (err) {
-      alert("Erreur lors de la mise à jour du statut : " + err.message);
+      window.alert(err?.message || 'Impossible de mettre à jour le statut.')
+    } finally {
+      setUpdating(null)
     }
-  };
-
-  if (loading) {
-    return <div className="p-8 text-slate-400 font-bold font-sans animate-pulse">Chargement des dossiers...</div>;
-  }
-  if (error) {
-    return <div className="p-8 text-rose-500 font-bold font-sans">{error}</div>;
   }
 
-
-  // ==========================================
-// 📊 CALCUL DYNAMIQUE DES KPIs (Zéro Statique)
-// ==========================================
-
-// 1. Nombre total de réservations enregistrées
-const totalReservations = reservations.length;
-
-// 2. Chiffre d'affaires cumulé (on exclut les réservations annulées 'cancelled')
-const chiffreAffaires = reservations
-  .filter(r => r.status !== 'cancelled')
-  .reduce((sum, r) => sum + (r.total || 0), 0);
-
-// 3. Réservations confirmées
-const nbConfirmees = reservations.filter(r => r.status === 'confirmed').length;
-
-// 4. Réservations en attente de validation
-const nbEnAttente = reservations.filter(r => r.status === 'pending').length;
-
-// 5. Ventilation par type (Vols vs Séjours)
-const nbVols = reservations.filter(r => !!r.vol).length;
-const nbSejours = reservations.filter(r => !!r.sejour).length;
-
-// Tableau des KPIs prêt pour le rendu en grille (.map)
-const kpis = [
-  {
-    title: "Total Réservations",
-    value: totalReservations.toLocaleString(),
-    desc: `${nbVols} Vol${nbVols > 1 ? 's' : ''} • ${nbSejours} Séjour${nbSejours > 1 ? 's' : ''}`,
-    icon: <ClipboardList className="w-5 h-5 text-indigo-600" />,
-    iconBg: "bg-indigo-50"
-  },
-  {
-    title: "Revenus Générés",
-    value: `${chiffreAffaires.toLocaleString()} €`,
-    desc: "Exclut les annulations",
-    icon: <Euro className="w-5 h-5 text-emerald-600" />,
-    iconBg: "bg-emerald-50"
-  },
-  {
-    title: "Réservations Confirmées",
-    value: nbConfirmees.toLocaleString(),
-    desc: totalReservations > 0 ? `${Math.round((nbConfirmees / totalReservations) * 100)}% du total` : "0%",
-    icon: <CheckCircle2 className="w-5 h-5 text-teal-600" />,
-    iconBg: "bg-teal-50"
-  },
-  {
-    title: "En Attente",
-    value: nbEnAttente.toLocaleString(),
-    desc: "Nécessite une action admin",
-    icon: <Clock className="w-5 h-5 text-amber-600" />,
-    iconBg: "bg-amber-50"
+  const handleExport = () => {
+    const rows = filtered.map((r) => ({
+      reference: referenceOf(r),
+      client: r.user?.name || '',
+      email: r.user?.email || '',
+      type: r.sejour ? 'Séjour' : 'Vol',
+      detail: r.sejour?.title || r.vol?.flightNumber || '',
+      montant: r.total || 0,
+      statut: r.status,
+      date: new Date(r.createdAt).toISOString(),
+    }))
+    const header = 'reference,client,email,type,detail,montant,statut,date'
+    const csv = [header, ...rows.map((row) => Object.values(row).join(','))].join('\n')
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'reservations-smartfly.csv'
+    link.click()
+    URL.revokeObjectURL(url)
   }
-];
+
+  if (loading) return <LoadingState label="Chargement des réservations..." />
+  if (error) return <ErrorState message={error} onRetry={reload} />
 
   return (
-    <div className="p-6 bg-slate-50/50 min-h-screen font-sans">
+    <div className="space-y-6 animate-fade-in">
+      <PageHeader
+        title="Gestion des réservations"
+        breadcrumb={['Administration', 'Réservations']}
+        subtitle="Suivez, filtrez et gérez l'ensemble des dossiers clients."
+        actions={
+          <Button variant="outline" icon={Download} onClick={handleExport}>
+            Exporter CSV
+          </Button>
+        }
+      />
 
-      {/* EN-TÊTE DE PAGE */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Gestion des Réservations</h1>
-          <p className="text-xs font-semibold text-slate-400 mt-1">Suivez, filtrez et gérez l'ensemble des dossiers clients en temps réel.</p>
-        </div>
-        <button className="self-start sm:self-auto bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs py-2.5 px-4 rounded-xl inline-flex items-center gap-2 shadow-2xs transition-all cursor-pointer">
-          <Download className="w-4 h-4 text-slate-500" />
-          Exporter
-        </button>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {kpis.map((kpi) => (
+          <StatCard
+            key={kpi.title}
+            title={kpi.title}
+            value={kpi.value}
+            icon={kpi.icon}
+            iconBg={kpi.iconBg}
+            description={kpi.description}
+          />
+        ))}
       </div>
 
-      {/* 1. BLOC DE CARTES KPI (GRILLE) */}
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-  {kpis.map((kpi, index) => (
-    <div key={index} className="bg-white border border-slate-100 rounded-2xl p-5 shadow-xs flex items-center justify-between">
-      <div>
-        <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">{kpi.title}</span>
-        <h3 className="text-xl font-black text-slate-900 mt-1">{kpi.value}</h3>
-        <p className="text-[10px] font-semibold text-slate-400 mt-0.5">{kpi.desc}</p>
-      </div>
-      <div className={`w-11 h-11 ${kpi.iconBg} rounded-xl flex items-center justify-center shadow-3xs`}>
-        {kpi.icon}
-      </div>
-    </div>
-  ))}
-</div>
-
-      {/* 2. FILTRES ET ACTIONS BARRE */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 mb-6 shadow-2xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        
-        {/* Filtres de Catégories / Statuts */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold py-2 px-3 rounded-lg flex items-center gap-1.5 cursor-pointer">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
-            Filtres :
-          </button>
-          <button className="bg-indigo-50 border border-indigo-200/60 text-indigo-600 text-xs font-black py-2 px-3.5 rounded-lg cursor-pointer">Tous</button>
-          <button className="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold py-2 px-3.5 rounded-lg cursor-pointer">Confirmés</button>
-          <button className="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold py-2 px-3.5 rounded-lg cursor-pointer">En attente</button>
-          <button className="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold py-2 px-3.5 rounded-lg cursor-pointer">Annulés</button>
-
-          <div className="h-5 w-px bg-slate-200 mx-1 hidden sm:block"></div>
-
-          {/* Boutons de type sans émojis */}
-          <button className="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold py-2 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
-            <Plane className="w-3.5 h-3.5 text-indigo-500" /> Vols
-          </button>
-          <button className="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold py-2 px-3 rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
-            <Hotel className="w-3.5 h-3.5 text-emerald-500" /> Hôtels
-          </button>
+      <div className="bg-white border border-slate-200/70 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-black text-slate-400 uppercase tracking-wider">
+            <Filter className="w-3.5 h-3.5" /> Statut
+          </span>
+          <Tabs tabs={TABS} value={statusTab} onChange={setStatusTab} />
+          <Tabs tabs={TYPE_TABS} value={typeTab} onChange={setTypeTab} />
         </div>
 
-        {/* Tri de la table */}
-        <div className="flex items-center gap-2 self-end md:self-auto">
-          <span className="text-xs font-bold text-slate-400">Trier par:</span>
-          <select className="bg-slate-50 border border-slate-200 text-slate-800 text-xs font-extrabold py-2 px-3 rounded-lg outline-none cursor-pointer focus:border-indigo-500">
-            <option>Date récente</option>
-            <option>Montant élevé</option>
-            <option>Statut urgent</option>
-          </select>
+        <div className="relative w-full lg:w-72">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            placeholder="Référence, client, destination..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm font-semibold focus:bg-white focus:border-brand focus:outline-none"
+          />
         </div>
       </div>
 
-      {/* 3. TABLEAU PRINCIPAL DES RÉSERVATIONS */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-2xs">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50/70 border-b border-slate-100 text-[11px] font-black text-slate-400 uppercase tracking-wider">
-                <th className="py-4 px-6 text-center w-24">ID Dossier</th>
-                <th className="py-4 px-6">Client</th>
-                <th className="py-4 px-6 text-center w-20">Type</th>
-                <th className="py-4 px-6">Destination / Établissement</th>
-                <th className="py-4 px-6 w-32">Date</th>
-                <th className="py-4 px-6 w-28 text-center">Statut</th>
-                <th className="py-4 px-6 w-40 text-center">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-xs font-bold text-slate-700">
-              {reservations.map((item, index) => (
-                <tr key={item._id || index} className="hover:bg-slate-50/40 transition-colors">
-                  
-                  {/* ID */}
-                  <td className="py-4 px-6 text-center font-extrabold text-indigo-600 whitespace-nowrap">
-                    #{String(item._id || '').slice(-6).toUpperCase()}
-                  </td>
+      <Table
+        headers={['Référence', 'Client', 'Prestation', 'Date', 'Montant', 'Statut', 'Actions']}
+        empty={filtered.length === 0}
+        emptyLabel="Aucune réservation ne correspond à vos filtres"
+      >
+        {filtered.map((reservation) => {
+          const status = RESERVATION_STATUS[reservation.status] || RESERVATION_STATUS.pending
+          return (
+            <tr key={reservation._id} className="hover:bg-slate-50/50 transition-colors">
+              <td className="px-6 py-4 font-mono font-black text-brand whitespace-nowrap">
+                {referenceOf(reservation)}
+              </td>
+              <td className="px-6 py-4">
+                <p className="text-xs font-bold text-slate-900">{reservation.user?.name || '—'}</p>
+                <p className="text-[10px] font-semibold text-slate-400">
+                  {reservation.user?.email || ''}
+                </p>
+              </td>
+              <td className="px-6 py-4">
+                <p className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                  {reservation.sejour ? (
+                    <BedDouble className="w-3.5 h-3.5 text-emerald-600" />
+                  ) : (
+                    <Plane className="w-3.5 h-3.5 text-brand" />
+                  )}
+                  {reservation.sejour?.title ||
+                    `${reservation.vol?.departureCity || ''} — ${reservation.vol?.destination || ''}`}
+                </p>
+                <p className="text-[10px] font-semibold text-slate-400">
+                  {reservation.travelers} voyageur(s)
+                </p>
+              </td>
+              <td className="px-6 py-4 text-xs font-bold text-slate-500 whitespace-nowrap">
+                {formatShortDate(reservation.createdAt)}
+              </td>
+              <td className="px-6 py-4 font-black text-slate-900">
+                {formatCurrency(reservation.total)}
+              </td>
+              <td className="px-6 py-4">
+                <div className="flex items-center gap-2">
+                  <Badge variant={status.variant}>{status.label}</Badge>
+                  <select
+                    value={reservation.status}
+                    onChange={(e) => updateStatus(reservation._id, e.target.value)}
+                    disabled={updating === reservation._id}
+                    className="bg-slate-50 border border-slate-200 rounded-lg text-[10px] font-bold text-slate-600 px-2 py-1 cursor-pointer focus:outline-none disabled:opacity-50"
+                  >
+                    <option value="pending">En attente</option>
+                    <option value="confirmed">Confirmé</option>
+                    <option value="cancelled">Annulé</option>
+                  </select>
+                </div>
+              </td>
+              <td className="px-6 py-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  icon={Eye}
+                  onClick={() => setSelected(reservation)}
+                >
+                  Voir
+                </Button>
+              </td>
+            </tr>
+          )
+        })}
+      </Table>
 
-                  {/* Client */}
-                  <td className="py-4 px-6 whitespace-nowrap">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 text-[10px] font-black flex items-center justify-center shadow-2xs uppercase">
-                        {(item.user?.nom || 'U').slice(0, 1)}{(item.user?.prenom || 'N').slice(0, 1)}
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="font-extrabold text-slate-900">{item.user?.nom} {item.user?.prenom}</span>
-                        <span className="text-[10px] text-slate-400">{item.user?.email}</span>
-                      </div>
-                    </div>
-                  </td>
-
-                  {/* Type Icon (Remplacement Émojis) */}
-                  <td className="py-4 px-6 text-center">
-                    <div className="flex items-center justify-center">
-                      {item.type === 'vol' ? (
-                        <Plane className="w-4 h-4 text-indigo-500" />
-                      ) : (
-                        <Hotel className="w-4 h-4 text-emerald-500" />
-                      )}
-                    </div>
-                  </td>
-
-                  {/* Destination */}
-                  <td className="py-4 px-6 text-slate-800 font-semibold whitespace-nowrap">
-                    {item.type === 'vol'
-                      ? `${item.volId?.origin || '??'} - ${item.volId?.destination || '??'}`
-                      : (item.sejourId?.title || 'Séjour')}
-                  </td>
-
-                  {/* Date */}
-                  <td className="py-4 px-6 text-slate-500 font-bold whitespace-nowrap">
-                    {new Date(item.createdAt).toLocaleDateString('fr-FR')}
-                  </td>
-
-                  {/* Statut Badge */}
-                  <td className="py-4 px-6 text-center whitespace-nowrap">
-                    <select
-                      value={item.status}
-                      onChange={(e) => updateStatus(item._id, e.target.value)}
-                      className={`px-3 py-1 rounded-full text-[10px] font-black appearance-none text-center cursor-pointer focus:outline-none transition-colors ${
-                        item.status === 'Confirme' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' :
-                        item.status === 'Annule' ? 'bg-rose-50 text-rose-500 border border-rose-100' :
-                        'bg-indigo-50 text-indigo-500 border border-indigo-100'
-                      }`}
-                    >
-                      <option value="En attente">En attente</option>
-                      <option value="Confirme">Confirmé</option>
-                      <option value="Annule">Annulé</option>
-                    </select>
-                  </td>
-
-                  {/* Actions Buttons */}
-                  <td className="py-4 px-6 text-center whitespace-nowrap">
-                    <div className="flex items-center justify-center gap-2">
-                      <button className="border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-[11px] py-1.5 px-3 rounded-lg inline-flex items-center gap-1 transition-all shadow-3xs cursor-pointer">
-                        <Eye className="w-3.5 h-3.5 text-slate-500" /> Voir
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* PIED DE TABLE : PAGINATION */}
-        <div className="bg-white border-t border-slate-100 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <span className="text-[11px] font-bold text-slate-400">Affichage 1-5 sur 1,284 résultats</span>
-
-          <div className="flex items-center justify-end gap-1">
-            <button className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-slate-50 cursor-pointer">
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button className="w-8 h-8 rounded-lg bg-indigo-600 text-white font-black text-xs flex items-center justify-center shadow-3xs">1</button>
-            <button className="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs flex items-center justify-center cursor-pointer">2</button>
-            <button className="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs flex items-center justify-center cursor-pointer">3</button>
-            <span className="text-slate-300 px-1 text-xs">...</span>
-            <button className="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs flex items-center justify-center cursor-pointer">124</button>
-            <button className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-slate-50 cursor-pointer">
-              <ChevronRight className="w-4 h-4" />
-            </button>
+      <Modal
+        open={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        title={selected ? `Dossier ${referenceOf(selected)}` : ''}
+        description={selected ? formatDate(selected.createdAt) : ''}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setSelected(null)}>
+              Fermer
+            </Button>
+            {selected?.status === 'pending' && (
+              <Button
+                variant="brand"
+                icon={CircleCheck}
+                loading={updating === selected?._id}
+                onClick={() => updateStatus(selected._id, 'confirmed')}
+              >
+                Confirmer
+              </Button>
+            )}
+          </>
+        }
+      >
+        {selected && (
+          <div className="space-y-3 text-xs font-semibold">
+            <div className="flex justify-between">
+              <span className="text-slate-400">Client</span>
+              <span className="font-bold text-slate-900">{selected.user?.name || '—'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Email</span>
+              <span className="font-bold text-slate-900">{selected.user?.email || '—'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Prestation</span>
+              <span className="font-bold text-slate-900">
+                {selected.sejour?.title ||
+                  `Vol ${selected.vol?.flightNumber || ''} — ${selected.vol?.destination || ''}`}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Voyageurs</span>
+              <span className="font-bold text-slate-900">{selected.travelers}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Options</span>
+              <span className="font-bold text-slate-900">
+                {[
+                  selected.options?.baggage ? 'Bagages' : null,
+                  selected.options?.insurance ? 'Assurance' : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ') || 'Aucune'}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-slate-400">Statut</span>
+              <Badge variant={RESERVATION_STATUS[selected.status]?.variant || 'info'}>
+                {RESERVATION_STATUS[selected.status]?.label || selected.status}
+              </Badge>
+            </div>
+            <div className="flex justify-between pt-3 border-t border-slate-100">
+              <span className="text-slate-400">Montant</span>
+              <span className="font-black text-slate-900 text-base">
+                {formatCurrency(selected.total)}
+              </span>
+            </div>
           </div>
-        </div>
-
-      </div>
-
+        )}
+      </Modal>
     </div>
-  );
+  )
 }

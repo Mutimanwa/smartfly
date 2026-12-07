@@ -1,24 +1,25 @@
 import jwt from 'jsonwebtoken'
-
-const JWT_SECRET = process.env.JWT_SECRET || 'secret'
+import { config } from '../config/env.js'
 
 export const authenticate = (req, res, next) => {
   const authHeader = req.headers.authorization || ''
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null
-  if (!token) return res.status(401).json({ message: 'Authentication required' })
+  if (!token) return res.status(401).json({ message: 'Authentification requise' })
   try {
-    const payload = jwt.verify(token, JWT_SECRET)
+    const payload = jwt.verify(token, config.jwtSecret)
     req.user = payload
     next()
-  } catch (err) {
-    return res.status(401).json({ message: 'Invalid or expired token' })
+  } catch {
+    return res.status(401).json({ message: 'Session expirée ou token invalide' })
   }
 }
 
 export const authorize = (roles = []) => (req, res, next) => {
-  if (!req.user) return res.status(401).json({ message: 'Authentication required' })
+  if (!req.user) return res.status(401).json({ message: 'Authentification requise' })
   if (roles.length === 0) return next()
-  if (!roles.includes(req.user.role)) return res.status(403).json({ message: 'Forbidden' })
+  if (!roles.includes(req.user.role)) {
+    return res.status(403).json({ message: 'Accès refusé : privilèges insuffisants' })
+  }
   next()
 }
 

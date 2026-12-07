@@ -16,4 +16,3 @@ router.use('/users', users)
 router.use('/stats', stats)
 
 export default router
-

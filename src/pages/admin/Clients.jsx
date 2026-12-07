@@ -1,269 +1,365 @@
-import { useEffect, useState } from 'react';
-import { api } from '../../services/api';
+import { useMemo, useState } from 'react'
+import {
+  Users,
+  UserPlus,
+  ShieldCheck,
+  CircleCheck,
+  Search,
+  Trash2,
+  Mail,
+  CalendarDays,
+  RefreshCw,
+} from 'lucide-react'
+import Button from '../../components/ui/Button'
+import Badge from '../../components/ui/Badge'
+import Input from '../../components/ui/Input'
+import Select from '../../components/ui/Select'
+import Modal from '../../components/ui/Modal'
+import StatCard from '../../components/shared/StatCard'
+import PageHeader from '../../components/shared/PageHeader'
+import Table from '../../components/shared/Table'
+import { LoadingState, ErrorState } from '../../components/shared/StateMessage'
+import useFetch from '../../hooks/useFetch'
+import { api } from '../../services/api'
+import { formatShortDate, initialsOf, RESERVATION_STATUS } from '../../lib/format'
 
-export default function Clients() {
-  // --- États pour les données de l'API ---
-  const [clients, setClients] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+export default function AdminClients() {
+  const { data, loading, error, reload, setData } = useFetch('/users')
+  const { data: reservations } = useFetch('/reservations/admin')
+  const [query, setQuery] = useState('')
+  const [roleFilter, setRoleFilter] = useState('all')
+  const [busyId, setBusyId] = useState(null)
+  const [createOpen, setCreateOpen] = useState(false)
+  const [createForm, setCreateForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    role: 'client',
+  })
+  const [createError, setCreateError] = useState('')
+  const [creating, setCreating] = useState(false)
+  const [historyFor, setHistoryFor] = useState(null)
 
-  /**
-   * Chargement des utilisateurs au montage
-   */
-  useEffect(() => {
-    let mounted = true;
-    api.get('/users') // Endpoint Admin: listUsers
-      .then(data => {
-        if (!mounted) return;
-        setClients(Array.isArray(data) ? data : []);
-      })
-      .catch(err => {
-        if (!mounted) return;
-        setError(err?.message || "Erreur lors du chargement des clients");
-      })
-      .finally(() => {
-        if (!mounted) return;
-        setLoading(false);
-      });
-    return () => { mounted = false; };
-  }, []);
+  const clients = useMemo(() => data || [], [data])
 
-  /**
-   * Supprimer un utilisateur
-   */
-  const handleDelete = async (id) => {
-    if (!window.confirm("Voulez-vous vraiment supprimer cet utilisateur ?")) return;
-    try {
-      await api.delete(`/users/${id}`);
-      setClients(prev => prev.filter(c => c._id !== id));
-    } catch (err) {
-      alert("Erreur lors de la suppression : " + err.message);
+  const spendingByUser = useMemo(() => {
+    const map = {}
+    for (const reservation of reservations || []) {
+      if (reservation.status === 'cancelled') continue
+      const id = reservation.user?._id
+      if (!id) continue
+      map[id] = (map[id] || 0) + (reservation.total || 0)
     }
-  };
+    return map
+  }, [reservations])
 
-  // --- Calculs de KPIs 100% Dynamiques ---
-  const totalClients = clients.length;
-  
-  // Nouveaux ce mois-ci
-  const newClientsMonth = clients.filter(c => {
-    const date = new Date(c.createdAt);
-    const now = new Date();
-    return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
-  }).length;
+  const kpis = useMemo(() => {
+    const now = new Date()
+    const newThisMonth = clients.filter((client) => {
+      const date = new Date(client.createdAt)
+      return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear()
+    }).length
+    const admins = clients.filter((client) => client.role === 'admin').length
+    const withOrders = clients.filter((client) => (spendingByUser[client._id] || 0) > 0).length
+    return [
+      {
+        title: 'Total clients',
+        value: clients.length,
+        icon: Users,
+        iconBg: 'bg-brand-light text-brand',
+        description: 'Comptes enregistrés',
+      },
+      {
+        title: 'Nouveaux ce mois',
+        value: newThisMonth,
+        icon: UserPlus,
+        iconBg: 'bg-emerald-50 text-emerald-600',
+        description: 'Inscriptions récentes',
+      },
+      {
+        title: 'Administrateurs',
+        value: admins,
+        icon: ShieldCheck,
+        iconBg: 'bg-rose-50 text-rose-600',
+        description: 'Accès complet',
+      },
+      {
+        title: 'Clients actifs',
+        value: withOrders,
+        icon: CircleCheck,
+        iconBg: 'bg-amber-50 text-amber-600',
+        description: 'Avec au moins un dossier',
+      },
+    ]
+  }, [clients, spendingByUser])
 
-  // Calcul des VIP (basé sur le rôle ou statut 'vip')
-  const vipClients = clients.filter(c => c.role?.toLowerCase() === 'vip').length;
-  const vipPercentage = totalClients > 0 ? Math.round((vipClients / totalClients) * 100) : 0;
+  const filtered = clients.filter((client) => {
+    const matchRole = roleFilter === 'all' || client.role === roleFilter
+    const haystack = `${client.name || ''} ${client.email || ''} ${client.phone || ''}`
+    const matchQuery = !query || haystack.toLowerCase().includes(query.toLowerCase())
+    return matchRole && matchQuery
+  })
 
-  // Taux de comptes vérifiés/actifs au lieu d'un taux de rétention statique
-  const activeClients = clients.filter(c => c.isActive !== false).length;
-  const activationRate = totalClients > 0 ? Math.round((activeClients / totalClients) * 100) : 0;
+  const handleDelete = async (client) => {
+    if (!window.confirm(`Supprimer le compte de ${client.name} ?`)) return
+    setBusyId(client._id)
+    try {
+      await api.delete(`/users/${client._id}`)
+      setData((prev) => (prev || []).filter((item) => item._id !== client._id))
+    } catch (err) {
+      window.alert(err?.message || 'Impossible de supprimer ce compte.')
+    } finally {
+      setBusyId(null)
+    }
+  }
 
-  if (loading) return <div className="p-8 text-slate-400 font-bold font-sans">Chargement des utilisateurs...</div>;
-  if (error) return <div className="p-8 text-rose-500 font-bold font-sans">{error}</div>;
+  const handleRoleChange = async (client, role) => {
+    setBusyId(client._id)
+    try {
+      const updated = await api.patch(`/users/${client._id}/role`, { role })
+      setData((prev) => (prev || []).map((item) => (item._id === client._id ? updated : item)))
+    } catch (err) {
+      window.alert(err?.message || 'Impossible de modifier le rôle.')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const handleCreate = async (event) => {
+    event.preventDefault()
+    setCreateError('')
+    if (!createForm.name || !createForm.email || !createForm.password) {
+      setCreateError('Tous les champs sont requis.')
+      return
+    }
+    try {
+      setCreating(true)
+      await api.post('/users', createForm)
+      setCreateOpen(false)
+      setCreateForm({ name: '', email: '', password: '', role: 'client' })
+      reload()
+    } catch (err) {
+      setCreateError(err?.message || 'Impossible de créer ce compte.')
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  if (loading) return <LoadingState label="Chargement des clients..." />
+  if (error) return <ErrorState message={error} onRetry={reload} />
+
+  const historyReservations = (reservations || []).filter(
+    (reservation) => reservation.user?._id === historyFor?._id
+  )
 
   return (
-    <div className="space-y-6 animate-fade-in p-6 bg-slate-50/50 min-h-screen">
+    <div className="space-y-6 animate-fade-in">
+      <PageHeader
+        title="Gestion des clients"
+        breadcrumb={['Administration', 'Clients']}
+        subtitle="Gérez la base voyageurs, les rôles et l'historique d'achat."
+        actions={
+          <Button variant="brand" icon={UserPlus} onClick={() => setCreateOpen(true)}>
+            Nouveau client
+          </Button>
+        }
+      />
 
-      {/* FIL D'ARIANE & EN-TÊTE DE PAGE */}
-      <div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-1">
-          <span>Dashboard</span>
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
-          </svg>
-          <span className="text-slate-600 font-bold">Gestion des Clients</span>
-        </div>
-        <h1 className="text-2xl font-black text-slate-950 tracking-tight">Gestion des Clients</h1>
-        <p className="text-xs font-semibold text-slate-500 mt-0.5">
-          Gérez votre base de données voyageurs et leurs programmes de fidélité.
-        </p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {kpis.map((kpi) => (
+          <StatCard
+            key={kpi.title}
+            title={kpi.title}
+            value={kpi.value}
+            icon={kpi.icon}
+            iconBg={kpi.iconBg}
+            description={kpi.description}
+          />
+        ))}
       </div>
 
-      {/* 1. SECTIONS DES CARTES KPI (DYNAMIQUES) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
-        {/* KPI 1 : Total Clients */}
-        <div className="bg-white p-5 border border-slate-200/80 rounded-2xl shadow-xs flex flex-col justify-between h-36">
-          <div className="flex justify-between items-start">
-            <div className="w-9 h-9 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-            </div>
-            <span className="text-[10px] font-black text-indigo-600 bg-indigo-50 border border-indigo-100/60 px-2 py-0.5 rounded-md">Actifs</span>
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Clients</p>
-            <h3 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">{totalClients.toLocaleString()}</h3>
-            <div className="w-full bg-slate-100 h-1 rounded-full mt-3 overflow-hidden">
-              <div className="bg-indigo-600 h-full rounded-full" style={{ width: `${totalClients > 0 ? 100 : 0}%` }}></div>
-            </div>
-          </div>
+      <div className="bg-white border border-slate-200/70 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row justify-between gap-3">
+        <div className="relative w-full sm:max-w-md">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            placeholder="Nom, email, téléphone..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm font-semibold focus:bg-white focus:border-brand focus:outline-none"
+          />
         </div>
-
-        {/* KPI 2 : Nouveaux ce mois */}
-        <div className="bg-white p-5 border border-slate-200/80 rounded-2xl shadow-xs flex flex-col justify-between h-36">
-          <div className="flex justify-between items-start">
-            <div className="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
-            </div>
-            <span className="text-[10px] font-black text-emerald-600 bg-emerald-50 border border-emerald-100/60 px-2 py-0.5 rounded-md">Ce mois</span>
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Nouveaux ce mois</p>
-            <h3 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">{newClientsMonth}</h3>
-            <div className="flex items-end gap-1.5 h-4 mt-3">
-              <div className="bg-emerald-200/60 w-full h-2 rounded-xs"></div>
-              <div className="bg-emerald-200/60 w-full h-3 rounded-xs"></div>
-              <div className="bg-emerald-600 w-full h-4 rounded-xs" style={{ height: newClientsMonth > 0 ? '100%' : '20%' }}></div>
-            </div>
-          </div>
-        </div>
-
-        {/* KPI 3 : Clients VIP */}
-        <div className="bg-white p-5 border border-slate-200/80 rounded-2xl shadow-xs flex flex-col justify-between h-36">
-          <div className="flex justify-between items-start">
-            <div className="w-9 h-9 bg-rose-50 rounded-xl flex items-center justify-center text-rose-500">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>
-            </div>
-            <span className="text-[10px] font-bold text-rose-500 bg-rose-50 px-2 py-0.5 rounded-md">Fidélité</span>
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Clients VIP</p>
-            <h3 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">{vipClients}</h3>
-            <p className="text-[10px] font-semibold text-slate-400 mt-2">{vipPercentage}% de la base totale</p>
-          </div>
-        </div>
-
-        {/* KPI 4 : Taux d'activation globale */}
-        <div className="bg-white p-5 border border-slate-200/80 rounded-2xl shadow-xs flex flex-col justify-between h-36">
-          <div className="flex justify-between items-start">
-            <div className="w-9 h-9 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
-            </div>
-            <span className="text-[10px] font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">Statut</span>
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Taux d'Activation</p>
-            <h3 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">{activationRate}%</h3>
-            <p className="text-[10px] font-semibold text-slate-400 mt-2">{activeClients} comptes opérationnels</p>
-          </div>
+        <div className="flex items-center gap-3">
+          <select
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 focus:outline-none cursor-pointer"
+          >
+            <option value="all">Tous les rôles</option>
+            <option value="client">Clients</option>
+            <option value="admin">Administrateurs</option>
+          </select>
+          <Button variant="outline" icon={RefreshCw} onClick={reload}>
+            Actualiser
+          </Button>
         </div>
       </div>
 
-      {/* 2. BLOC PRINCIPAL DE FILTRES ET TABLEAU DÉTAILLÉ */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
-
-        {/* BARRE DE RECHERCHE ET UTILITIES */}
-        <div className="p-4 flex flex-col sm:flex-row justify-between gap-4 items-center border-b border-slate-100">
-          <div className="relative w-full sm:max-w-md">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-            </span>
-            <input
-              type="text"
-              placeholder="Nom, email, référence..."
-              className="w-full pl-10 pr-4 py-2 text-xs font-semibold text-slate-800 placeholder-slate-400 bg-white border border-slate-250 rounded-xl outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-50 transition-all shadow-2xs"
-            />
-          </div>
-
-          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-            <span className="text-xs font-bold text-slate-700 whitespace-nowrap">Statut Fidélité :</span>
-            <div className="relative min-w-[110px]">
-              <select className="w-full appearance-none bg-white border border-slate-250 rounded-xl pl-3 pr-8 py-2 text-xs font-bold text-slate-800 outline-none cursor-pointer">
-                <option>Tous</option>
-                <option>VIP</option>
-                <option>Gold</option>
-                <option>Silver</option>
-                <option>Bronze</option>
-              </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+      <Table
+        headers={['Client', 'Rôle', 'Inscription', 'Total dépensé', 'Actions']}
+        empty={filtered.length === 0}
+        emptyLabel="Aucun client ne correspond à votre recherche"
+      >
+        {filtered.map((client) => (
+          <tr key={client._id} className="hover:bg-slate-50/50 transition-colors">
+            <td className="px-6 py-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-brand-light text-brand flex items-center justify-center font-black text-[11px]">
+                  {initialsOf(client.name)}
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-900">{client.name}</p>
+                  <p className="text-[10px] font-semibold text-slate-400 flex items-center gap-1">
+                    <Mail className="w-3 h-3" /> {client.email}
+                  </p>
+                </div>
               </div>
-            </div>
+            </td>
+            <td className="px-6 py-4">
+              <select
+                value={client.role}
+                disabled={busyId === client._id}
+                onChange={(e) => handleRoleChange(client, e.target.value)}
+                className="bg-slate-50 border border-slate-200 rounded-lg text-[10px] font-bold text-slate-700 px-2 py-1 cursor-pointer focus:outline-none disabled:opacity-50"
+              >
+                <option value="client">Client</option>
+                <option value="admin">Admin</option>
+              </select>
+            </td>
+            <td className="px-6 py-4 text-xs font-bold text-slate-500">
+              {formatShortDate(client.createdAt)}
+            </td>
+            <td className="px-6 py-4 font-black text-slate-900">
+              {`${(spendingByUser[client._id] || 0).toLocaleString('fr-FR')} €`}
+            </td>
+            <td className="px-6 py-4">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setHistoryFor(client)}
+                  title="Historique"
+                  className="p-2 rounded-lg border border-slate-200 text-slate-500 hover:text-brand hover:border-brand/30 transition-colors cursor-pointer"
+                >
+                  <CalendarDays className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(client)}
+                  disabled={busyId === client._id}
+                  title="Supprimer"
+                  className="p-2 rounded-lg border border-slate-200 text-slate-500 hover:text-status-danger hover:border-status-danger/30 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        ))}
+      </Table>
 
-            <button className="p-2 border border-slate-250 rounded-xl bg-white hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer shadow-2xs">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
-            </button>
-          </div>
+      <Modal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="Créer un compte"
+        description="Le compte peut être un client ou un administrateur."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}>
+              Annuler
+            </Button>
+            <Button variant="brand" loading={creating} onClick={handleCreate}>
+              Créer le compte
+            </Button>
+          </>
+        }
+      >
+        <form onSubmit={handleCreate} className="space-y-4">
+          <Input
+            id="name"
+            label="Nom complet"
+            value={createForm.name}
+            onChange={(e) => setCreateForm((prev) => ({ ...prev, name: e.target.value }))}
+          />
+          <Input
+            id="email"
+            label="Email"
+            type="email"
+            value={createForm.email}
+            onChange={(e) => setCreateForm((prev) => ({ ...prev, email: e.target.value }))}
+          />
+          <Input
+            id="password"
+            label="Mot de passe"
+            type="password"
+            value={createForm.password}
+            onChange={(e) => setCreateForm((prev) => ({ ...prev, password: e.target.value }))}
+          />
+          <Select
+            id="role"
+            label="Rôle"
+            value={createForm.role}
+            onChange={(e) => setCreateForm((prev) => ({ ...prev, role: e.target.value }))}
+          >
+            <option value="client">Client</option>
+            <option value="admin">Administrateur</option>
+          </Select>
+          {createError && <p className="text-xs font-bold text-rose-600">{createError}</p>}
+        </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(historyFor)}
+        onClose={() => setHistoryFor(null)}
+        title={historyFor ? `Historique · ${historyFor.name}` : ''}
+        description="Réservations enregistrées pour ce client"
+        footer={
+          <Button variant="outline" onClick={() => setHistoryFor(null)}>
+            Fermer
+          </Button>
+        }
+      >
+        <div className="space-y-3 max-h-80 overflow-y-auto">
+          {historyReservations.map((reservation) => {
+            const status = RESERVATION_STATUS[reservation.status] || RESERVATION_STATUS.pending
+            return (
+              <div
+                key={reservation._id}
+                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100"
+              >
+                <div>
+                  <p className="text-xs font-black text-slate-900">
+                    {reservation.sejour?.title || reservation.vol?.destination || '—'}
+                  </p>
+                  <p className="text-[10px] font-semibold text-slate-400">
+                    {formatShortDate(reservation.createdAt)}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs font-black text-slate-900">
+                    {`${(reservation.total || 0).toLocaleString('fr-FR')} €`}
+                  </p>
+                  <Badge variant={status.variant}>{status.label}</Badge>
+                </div>
+              </div>
+            )
+          })}
+          {historyReservations.length === 0 && (
+            <p className="text-xs font-bold text-slate-400 text-center py-6">
+              Aucune réservation pour ce client.
+            </p>
+          )}
         </div>
-
-        {/* TABLEAU DES COMPTES CLIENTS */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50/70 border-b border-slate-100 text-[10px] font-black uppercase text-slate-400 tracking-wider">
-                <th className="py-3 px-6">Client</th>
-                <th className="py-3 px-4">Statut / Rôle</th>
-                <th className="py-3 px-4">Date d'Inscription</th>
-                <th className="py-3 px-4">Total Dépensé</th>
-                <th className="py-3 px-6 text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-xs font-semibold text-slate-700">
-              {clients.map((client) => (
-                <tr key={client._id} className="hover:bg-slate-50/40 transition-colors">
-                  <td className="py-4 px-6 flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center font-black text-indigo-600 uppercase">
-                      {(client.nom || client.prenom || 'U').slice(0, 1)}
-                    </div>
-                    <div>
-                      <div className="font-bold text-slate-900">{client.nom || ''} {client.prenom || ''}</div>
-                      <div className="text-[10px] font-semibold text-slate-400 mt-0.5">{client.email}</div>
-                    </div>
-                  </td>
-                  <td className="py-4 px-4">
-                    <span className={`inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${
-                      client.role === 'admin' ? 'bg-rose-50 text-rose-600 border-rose-100/60' : 'bg-slate-100 text-slate-600 border-slate-200/60'
-                    }`}>
-                      ✦ {client.role || 'user'}
-                    </span>
-                  </td>
-                  <td className="py-4 px-4">
-                    <div className="text-slate-800 font-bold">
-                      {client.createdAt ? new Date(client.createdAt).toLocaleDateString('fr-FR') : '—'}
-                    </div>
-                  </td>
-                  <td className="py-4 px-4 font-black text-slate-900 text-sm">
-                    {client.totalDepense ? `${client.totalDepense.toLocaleString()} €` : '0 €'}
-                  </td>
-                  <td className="py-4 px-6">
-                    <div className="flex items-center justify-center gap-3 text-indigo-600">
-                      <button className="hover:text-indigo-800 cursor-pointer" title="Voir l'historique">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                      </button>
-                      <button
-                        onClick={() => handleDelete(client._id)}
-                        className="text-rose-500 hover:text-rose-700 cursor-pointer"
-                        title="Supprimer le compte"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* 3. BARRE DE PAGINATION INTERACTIVE */}
-        <div className="bg-slate-50/50 px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4 border-t border-slate-100 text-xs font-semibold text-slate-500">
-          <div>
-            Affichage de <span className="text-slate-800 font-bold">{totalClients > 0 ? 1 : 0} à {totalClients}</span> sur <span className="text-slate-800 font-bold">{totalClients}</span> clients
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <button className="p-2 border border-slate-200 bg-white rounded-lg text-slate-400 disabled:opacity-50">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
-            </button>
-            <button className="px-3 py-1.5 rounded-lg text-white bg-indigo-600 font-bold shadow-2xs">1</button>
-            <button className="p-2 border border-slate-200 bg-white rounded-lg text-slate-400 disabled:opacity-50">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
-            </button>
-          </div>
-        </div>
-
-      </div>
+      </Modal>
     </div>
-  );
+  )
 }

@@ -1,57 +1,128 @@
-
-import { useNavigate } from 'react-router-dom';
-import Button from '../../components/ui/Button';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
+import { CircleCheck, Plane, BedDouble, Download, ArrowRight, Clock } from 'lucide-react'
+import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
+import Badge from '../../components/ui/Badge'
+import { LoadingState, ErrorState } from '../../components/shared/StateMessage'
+import CheckoutSteps from '../../components/shared/CheckoutSteps'
+import useFetch from '../../hooks/useFetch'
+import {
+  formatCurrency,
+  formatDate,
+  referenceOf,
+  RESERVATION_STATUS,
+} from '../../lib/format'
 
 export default function Confirmation() {
-  const navigate = useNavigate();
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const id = searchParams.get('id')
+  const { data: reservation, loading, error } = useFetch(id ? `/reservations/${id}` : null, {
+    enabled: Boolean(id),
+  })
+
+  if (!id) {
+    return (
+      <div className="max-w-md mx-auto text-center py-20">
+        <p className="text-sm font-bold text-slate-400 mb-4">Aucune réservation à afficher.</p>
+        <Link to="/client/vols">
+          <Button variant="brand">Réserver un voyage</Button>
+        </Link>
+      </div>
+    )
+  }
+
+  if (loading) return <LoadingState label="Validation de votre réservation..." />
+  if (error) return <ErrorState message={error} />
+
+  const status = RESERVATION_STATUS[reservation.status] || RESERVATION_STATUS.pending
+  const isSejour = Boolean(reservation.sejour)
 
   return (
-    <div className="max-w-md mx-auto text-center py-12 space-y-6 animate-fade-in">
-      
-      {/* Animated Success Badge */}
-      <div className="w-20 h-20 bg-emerald-50 text-emerald-500 border border-emerald-100 rounded-3xl mx-auto flex items-center justify-center text-3xl shadow-xs shadow-emerald-500/5">
-        ✓
-      </div>
+    <div className="max-w-2xl mx-auto py-8 space-y-6 animate-scale-up">
+      <CheckoutSteps current={3} />
 
-      <div className="space-y-2">
-        <h1 className="text-2xl font-black text-slate-900 tracking-tight">Paiement validé !</h1>
-        <p className="text-slate-500 text-xs font-semibold px-4">
-          Votre commande a été traitée avec succès. Vos e-billets et votre reçu de paiement ont été envoyés par e-mail.
+      <div className="text-center">
+        <div className="w-20 h-20 bg-emerald-50 text-emerald-500 border border-emerald-100 rounded-3xl mx-auto flex items-center justify-center mb-5">
+          <CircleCheck className="w-9 h-9" />
+        </div>
+        <h1 className="text-2xl font-black text-slate-900 tracking-tight">Réservation enregistrée</h1>
+        <p className="text-slate-500 text-xs font-semibold px-4 mt-2">
+          Votre dossier a bien été créé. Vous serez notifié dès sa confirmation par notre équipe.
         </p>
       </div>
 
-      {/* Fiche récapitulative compacte */}
-      <div className="bg-white border border-slate-100 rounded-2xl p-5 text-left divide-y divide-slate-50 text-xs font-semibold shadow-xs">
-        <div className="pb-3 flex justify-between">
+      <Card className="p-5 divide-y divide-slate-100 text-xs font-semibold">
+        <div className="pb-3 flex items-center justify-between">
           <span className="text-slate-400">Référence dossier</span>
-          <span className="font-mono font-black text-slate-900">SMF-49021-XL</span>
+          <span className="font-mono font-black text-slate-900">{referenceOf(reservation)}</span>
         </div>
-        <div className="py-3 flex justify-between">
-          <span className="text-slate-400">Statut de la transaction</span>
-          <span className="text-emerald-600 font-bold">Approuvé</span>
-        </div>
-        <div className="pt-3 flex justify-between">
-          <span className="text-slate-400">Mode de facturation</span>
-          <span className="text-slate-700">Visa •••• 4242</span>
-        </div>
-      </div>
 
-      <div className="flex flex-col sm:flex-row gap-3 pt-2">
-        <button 
-          onClick={() => window.print()} 
-          className="flex-1 py-3 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+        <div className="py-3 flex items-center justify-between">
+          <span className="text-slate-400">Prestation</span>
+          <span className="inline-flex items-center gap-1.5 font-black text-slate-900">
+            {isSejour ? (
+              <BedDouble className="w-4 h-4 text-emerald-600" />
+            ) : (
+              <Plane className="w-4 h-4 text-brand" />
+            )}
+            {isSejour ? reservation.sejour?.title : `Vol ${reservation.vol?.flightNumber || ''}`}
+          </span>
+        </div>
+
+        <div className="py-3 flex items-center justify-between">
+          <span className="text-slate-400">Voyageurs</span>
+          <span className="font-bold text-slate-700">{reservation.travelers}</span>
+        </div>
+
+        {reservation.vol && (
+          <div className="py-3 flex items-center justify-between">
+            <span className="text-slate-400">Départ</span>
+            <span className="font-bold text-slate-700">
+              {formatDate(reservation.vol.departureAt)}
+            </span>
+          </div>
+        )}
+
+        <div className="py-3 flex items-center justify-between">
+          <span className="text-slate-400">Statut</span>
+          <Badge variant={status.variant}>{status.label}</Badge>
+        </div>
+
+        <div className="pt-3 flex items-center justify-between">
+          <span className="text-slate-400">Montant</span>
+          <span className="font-black text-slate-900 text-base">
+            {formatCurrency(reservation.total)}
+          </span>
+        </div>
+      </Card>
+
+      {reservation.status === 'pending' && (
+        <div className="flex items-start gap-2 bg-amber-50 border border-amber-100 text-amber-700 rounded-xl px-4 py-3 text-xs font-semibold">
+          <Clock className="w-4 h-4 shrink-0 mt-0.5" />
+          Votre réservation est en attente de confirmation par un administrateur. Vous pouvez suivre
+          son statut depuis « Mes voyages ».
+        </div>
+      )}
+
+      <div className="flex flex-col sm:flex-row gap-3">
+        <Button
+          variant="outline"
+          icon={Download}
+          className="flex-1"
+          onClick={() => window.print()}
         >
-          Télécharger le reçu (PDF)
-        </button>
-        <Button 
-          variant="brand" 
-          onClick={() => navigate('/client/dashboard')}
-          className="flex-1 py-3 text-xs font-bold shadow-md shadow-brand/10"
+          Imprimer le reçu
+        </Button>
+        <Button
+          variant="brand"
+          icon={ArrowRight}
+          className="flex-1 flex-row-reverse"
+          onClick={() => navigate('/client/voyages')}
         >
-          Retour au tableau de bord
+          Mes voyages
         </Button>
       </div>
-
     </div>
-  );
+  )
 }

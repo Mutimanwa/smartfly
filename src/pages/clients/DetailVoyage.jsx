@@ -1,184 +1,242 @@
-import { useState, useEffect } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
-import { api } from '../../services/api';
+import { useNavigate, useParams } from 'react-router-dom'
+import {
+  Plane,
+  BedDouble,
+  MapPin,
+  Download,
+  ArrowLeft,
+  Users,
+  Clock,
+  ShieldCheck,
+  Luggage,
+} from 'lucide-react'
+import Button from '../../components/ui/Button'
+import Badge from '../../components/ui/Badge'
+import Card from '../../components/ui/Card'
+import { LoadingState, ErrorState } from '../../components/shared/StateMessage'
+import useFetch from '../../hooks/useFetch'
+import {
+  formatCurrency,
+  formatDate,
+  formatTime,
+  formatDuration,
+  referenceOf,
+  RESERVATION_STATUS,
+} from '../../lib/format'
 
 export default function DetailVoyage() {
-    const [searchParams] = useSearchParams();
-    const navigate = useNavigate();
-    const reservationId = searchParams.get('id');
+  const navigate = useNavigate()
+  const { id } = useParams()
+  const { data: reservation, loading, error } = useFetch(`/reservations/${id}`)
 
-    const [reservation, setReservation] = useState(null);
-    const [loading, setLoading] = useState(true);
+  if (loading) return <LoadingState label="Récupération de votre dossier voyage..." />
+  if (error) return <ErrorState message={error} />
 
-    useEffect(() => {
-        if (!reservationId) return;
-        api.get(`/reservations/${reservationId}`)
-            .then(data => setReservation(data))
-            .catch(err => console.error(err))
-            .finally(() => setLoading(false));
-    }, [reservationId]);
+  const status = RESERVATION_STATUS[reservation.status] || RESERVATION_STATUS.pending
+  const vol = reservation.vol
+  const sejour = reservation.sejour
 
-    if (loading) return <div className="p-8 text-slate-400 font-bold font-sans">Récupération de votre dossier voyage...</div>;
-    if (!reservation) return <div className="p-8 text-rose-500 font-bold font-sans text-center">Voyage introuvable.</div>;
+  return (
+    <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
+      <button
+        type="button"
+        onClick={() => navigate('/client/voyages')}
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" /> Mes voyages
+      </button>
 
-    return (
-        <div className="max-w-4xl mx-auto p-6 space-y-10 animate-fade-in font-sans">
-            {/* HEADER : STATUS & QUICK ACTION */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white p-8 rounded-[40px] border border-slate-100 shadow-xs">
-                <div className="space-y-1">
-                    <div className="flex items-center gap-3">
-                        <h1 className="text-2xl font-black text-slate-900 tracking-tighter">
-                            {reservation.sejour?.title || `Vol vers ${reservation.vol?.destination}`}
-                        </h1>
-                        <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${reservation.status === 'confirmed' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
-                            }`}>
-                            ● {reservation.status}
-                        </span>
-                    </div>
-                    <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">
-                        Référence : <span className="text-slate-600">SMF-{reservation._id.slice(-6).toUpperCase()}</span>
-                    </p>
-                </div>
-                <button className="bg-slate-900 text-white px-6 py-3 rounded-2xl font-black text-xs tracking-widest hover:bg-black transition-all flex items-center gap-2">
-                    📄 TÉLÉCHARGER LA FACTURE
-                </button>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-
-                {/* COLONNE GAUCHE : ITINÉRAIRE & HÉBERGEMENT */}
-                <div className="lg:col-span-2 space-y-10">
-
-                    {/* VOL */}
-                    {reservation.vol && (
-                        <div className="space-y-6">
-                            <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight flex items-center gap-3">
-                                <span className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center">✈️</span>
-                                Votre Itinéraire de Vol
-                            </h2>
-                            <div className="bg-white border border-slate-100 rounded-[32px] p-8 space-y-8 relative overflow-hidden">
-                                <div className="absolute top-0 right-0 p-8 opacity-5">
-                                    <svg className="w-32 h-32" fill="currentColor" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" /></svg>
-                                </div>
-
-                                <div className="flex justify-between items-center relative">
-                                    <div className="space-y-2">
-                                        <p className="text-[40px] font-black text-slate-900 tracking-tighter leading-none">{reservation.vol.departureCity.slice(0, 3).toUpperCase()}</p>
-                                        <p className="text-xs font-bold text-slate-400">{reservation.vol.departureCity}</p>
-                                        <p className="text-xs font-black text-indigo-600">08:30 AM</p>
-                                    </div>
-                                    <div className="flex-1 px-8 flex flex-col items-center gap-2">
-                                        <div className="w-full h-px bg-slate-100 relative">
-                                            <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 bg-white px-2 text-slate-300">✈️</div>
-                                        </div>
-                                        <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest">VOL DIRECT</span>
-                                    </div>
-                                    <div className="space-y-2 text-right">
-                                        <p className="text-[40px] font-black text-slate-900 tracking-tighter leading-none">{reservation.vol.destination.slice(0, 3).toUpperCase()}</p>
-                                        <p className="text-xs font-bold text-slate-400">{reservation.vol.destination}</p>
-                                        <p className="text-xs font-black text-indigo-600">11:45 AM</p>
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-4 pt-8 border-t border-slate-50">
-                                    <div className="p-4 bg-slate-50/50 rounded-2xl">
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">NUMÉRO DE VOL</p>
-                                        <p className="text-sm font-black text-slate-900">{reservation.vol.flightNumber}</p>
-                                    </div>
-                                    <div className="p-4 bg-slate-50/50 rounded-2xl">
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">CABINE</p>
-                                        <p className="text-sm font-black text-slate-900">Premium Economy</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* SÉJOUR */}
-                    {reservation.sejour && (
-                        <div className="space-y-6">
-                            <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight flex items-center gap-3">
-                                <span className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">🏨</span>
-                                Hébergement & Détails
-                            </h2>
-                            <div className="bg-white border border-slate-100 rounded-[32px] p-8 flex flex-col md:flex-row gap-8">
-                                <img
-                                    src={reservation.sejour.image || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=400&q=80'}
-                                    className="w-full md:w-48 h-48 rounded-[24px] object-cover"
-                                    alt="Hotel"
-                                />
-                                <div className="flex-1 space-y-6">
-                                    <div>
-                                        <h3 className="text-xl font-black text-slate-900 tracking-tight">{reservation.sejour.title}</h3>
-                                        <p className="text-xs font-bold text-slate-400 flex items-center gap-1 mt-1">📍 {reservation.sejour.location}</p>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-6 pb-6 shadow-xs border-b border-slate-100">
-                                        <div>
-                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">CLÉ EN MAIN</p>
-                                            <p className="text-sm font-bold text-slate-700">PENSION COMPLÈTE</p>
-                                        </div>
-                                        <div>
-                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">CATÉGORIE</p>
-                                            <p className="text-sm font-bold text-slate-700">LUXE 5★</p>
-                                        </div>
-                                    </div>
-                                    <button className="text-xs font-black text-indigo-600 hover:text-indigo-800 transition-colors uppercase tracking-widest">
-                                        Voir le guide de l'établissement →
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                {/* COLONNE DROITE : RÉSUMÉ FINANCIER & PASSAGERS */}
-                <div className="space-y-10">
-                    {/* PASSAGERS */}
-                    <div className="space-y-6">
-                        <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Passagers</h2>
-                        <div className="bg-white border border-slate-100 rounded-[32px] p-6 space-y-4">
-                            <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-black text-[10px]">SM</div>
-                                <div>
-                                    <p className="text-xs font-black text-slate-900">Sophie Marchand</p>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase">TITULAIRE</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* TOTAL */}
-                    <div className="bg-slate-900 rounded-[40px] p-8 text-white space-y-6 shadow-2xl shadow-indigo-200/50">
-                        <h3 className="text-xs font-black uppercase tracking-widest opacity-60">Récapitulatif Financier</h3>
-                        <div className="space-y-3">
-                            <div className="flex justify-between text-xs font-bold">
-                                <span className="opacity-60">PRIX HT</span>
-                                <span>{((reservation?.total || 0) * 0.8).toLocaleString()}€</span>
-                            </div>
-                            <div className="flex justify-between text-xs font-bold">
-                                <span className="opacity-60">TAXES (20%)</span>
-                                <span>{((reservation?.total || 0) * 0.2).toLocaleString()}€</span>
-                            </div>
-                            <div className="pt-4 border-t border-white/10 flex justify-between items-baseline">
-                                <span className="text-xs font-black">TOTAL TTC</span>
-                                <span className="text-3xl font-black">{(reservation?.total || 0).toLocaleString()}€</span>
-                            </div>
-                        </div>
-                        <div className="bg-white/10 p-4 rounded-2xl border border-white/5">
-                            <p className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">MÉTHODE DE PAIEMENT</p>
-                            <p className="text-xs font-bold">VISA •••• 4242</p>
-                        </div>
-                    </div>
-
-                    <button
-                        onClick={() => navigate('/client/dashboard')}
-                        className="w-full py-4 rounded-2xl border border-slate-200 text-slate-400 font-black text-xs uppercase tracking-widest hover:bg-slate-50 transition-all"
-                    >
-                        RETOUR AU DASHBOARD
-                    </button>
-                </div>
-
-            </div>
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-slate-200/70 shadow-sm">
+        <div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+              {sejour?.title || `Vol vers ${vol?.destination || '—'}`}
+            </h1>
+            <Badge variant={status.variant}>{status.label}</Badge>
+          </div>
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+            Référence :{' '}
+            <span className="text-slate-600 font-mono">{referenceOf(reservation)}</span>
+          </p>
         </div>
-    );
+        <Button variant="outline" icon={Download} onClick={() => window.print()}>
+          Télécharger la facture
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          {vol && (
+            <Card className="p-6">
+              <h2 className="flex items-center gap-2 text-sm font-black text-slate-900 mb-5">
+                <span className="w-8 h-8 rounded-lg bg-brand-light text-brand flex items-center justify-center">
+                  <Plane className="w-4 h-4" />
+                </span>
+                Itinéraire de vol
+              </h2>
+
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-3xl font-black text-slate-900 leading-none">
+                    {(vol.departureCity || '').slice(0, 3).toUpperCase()}
+                  </p>
+                  <p className="text-xs font-bold text-slate-400 mt-1">{vol.departureCity}</p>
+                  <p className="text-xs font-black text-brand mt-1">{formatTime(vol.departureAt)}</p>
+                </div>
+                <div className="flex-1 px-4 flex flex-col items-center gap-1">
+                  <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1">
+                    <Clock className="w-3 h-3" /> {formatDuration(vol.departureAt, vol.arrivalAt)}
+                  </span>
+                  <div className="w-full h-px bg-slate-200 relative">
+                    <span className="absolute -top-2 left-1/2 -translate-x-1/2 bg-white px-2 text-brand">
+                      <Plane className="w-4 h-4" />
+                    </span>
+                  </div>
+                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                    {vol.flightNumber}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <p className="text-3xl font-black text-slate-900 leading-none">
+                    {(vol.destination || '').slice(0, 3).toUpperCase()}
+                  </p>
+                  <p className="text-xs font-bold text-slate-400 mt-1">{vol.destination}</p>
+                  <p className="text-xs font-black text-brand mt-1">{formatTime(vol.arrivalAt)}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-6 mt-6 border-t border-slate-100">
+                <div className="p-3 bg-slate-50 rounded-xl">
+                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Date</p>
+                  <p className="text-xs font-black text-slate-900 mt-0.5">
+                    {formatDate(vol.departureAt)}
+                  </p>
+                </div>
+                <div className="p-3 bg-slate-50 rounded-xl">
+                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Porte</p>
+                  <p className="text-xs font-black text-slate-900 mt-0.5">{vol.gate || '—'}</p>
+                </div>
+                <div className="p-3 bg-slate-50 rounded-xl">
+                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                    Appareil
+                  </p>
+                  <p className="text-xs font-black text-slate-900 mt-0.5">{vol.aircraft || '—'}</p>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {sejour && (
+            <Card className="p-6">
+              <h2 className="flex items-center gap-2 text-sm font-black text-slate-900 mb-5">
+                <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <BedDouble className="w-4 h-4" />
+                </span>
+                Hébergement
+              </h2>
+              <div className="flex flex-col sm:flex-row gap-5">
+                <img
+                  src={
+                    sejour.image ||
+                    'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=400&q=80'
+                  }
+                  alt={sejour.title}
+                  className="w-full sm:w-40 h-40 rounded-2xl object-cover"
+                />
+                <div className="flex-1 space-y-3">
+                  <div>
+                    <h3 className="text-lg font-black text-slate-900">{sejour.title}</h3>
+                    <p className="flex items-center gap-1 text-xs font-bold text-slate-400 mt-1">
+                      <MapPin className="w-3.5 h-3.5" /> {sejour.location}
+                    </p>
+                  </div>
+                  {sejour.description && (
+                    <p className="text-xs font-semibold text-slate-500 leading-relaxed">
+                      {sejour.description}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {reservation.passengers?.length > 0 && (
+            <Card className="p-6">
+              <h2 className="flex items-center gap-2 text-sm font-black text-slate-900 mb-4">
+                <Users className="w-4 h-4 text-brand" /> Passagers
+              </h2>
+              <div className="space-y-3">
+                {reservation.passengers.map((passenger, index) => (
+                  <div key={index} className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center font-black text-[10px]">
+                      {(passenger.firstName?.[0] || '') + (passenger.lastName?.[0] || '')}
+                    </div>
+                    <div>
+                      <p className="text-xs font-black text-slate-900">
+                        {passenger.firstName} {passenger.lastName}
+                      </p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase">
+                        {index === 0 ? 'Titulaire' : 'Accompagnant'}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+        </div>
+
+        <div className="space-y-6">
+          <div className="bg-navy rounded-2xl p-6 text-white space-y-5">
+            <h3 className="text-[10px] font-black uppercase tracking-widest text-white/60">
+              Récapitulatif financier
+            </h3>
+            <div className="space-y-3 text-xs font-bold">
+              <div className="flex items-center justify-between">
+                <span className="text-white/60 flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5" /> Voyageurs
+                </span>
+                <span>{reservation.travelers}</span>
+              </div>
+              {reservation.options?.baggage && (
+                <div className="flex items-center justify-between">
+                  <span className="text-white/60 flex items-center gap-1.5">
+                    <Luggage className="w-3.5 h-3.5" /> Bagages
+                  </span>
+                  <span>Inclus</span>
+                </div>
+              )}
+              {reservation.options?.insurance && (
+                <div className="flex items-center justify-between">
+                  <span className="text-white/60 flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Assurance
+                  </span>
+                  <span>Incluse</span>
+                </div>
+              )}
+              <div className="pt-3 mt-3 border-t border-white/10 flex items-baseline justify-between">
+                <span className="text-[10px] font-black uppercase">Total</span>
+                <span className="text-2xl font-black">{formatCurrency(reservation.total)}</span>
+              </div>
+            </div>
+            <div className="bg-white/10 rounded-xl p-3">
+              <p className="text-[9px] font-black uppercase tracking-widest text-white/60 mb-0.5">
+                Statut du dossier
+              </p>
+              <p className="text-xs font-bold">{status.label}</p>
+            </div>
+          </div>
+
+          <Button
+            variant="outline"
+            className="w-full"
+            icon={ArrowLeft}
+            onClick={() => navigate('/client/dashboard')}
+          >
+            Retour au tableau de bord
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
 }

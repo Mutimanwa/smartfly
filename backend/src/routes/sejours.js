@@ -4,17 +4,15 @@ import { authenticate, authorize } from '../middleware/auth.js'
 
 const router = express.Router()
 
-// Côté client : lister les séjours disponibles
+// Admin : routes spécifiques déclarées AVANT les routes /:id
+router.get('/admin', authenticate, authorize(['admin']), sejourController.listAllSejours)
+router.post('/', authenticate, authorize(['admin']), sejourController.createSejour)
+router.patch('/:id/availability', authenticate, authorize(['admin']), sejourController.setAvailability)
+router.patch('/:id', authenticate, authorize(['admin']), sejourController.updateSejour)
+router.delete('/:id', authenticate, authorize(['admin']), sejourController.deleteSejour)
+
+// Public : catalogue des séjours disponibles
 router.get('/', sejourController.listSejours)
 router.get('/:id', sejourController.getSejourById)
 
-// Côté admin : lister tout
-router.get('/admin', authenticate, authorize(['admin']), sejourController.listAllSejours)
-
-// Côté admin : créer / modifier / activer/désactiver
-router.post('/', authenticate, authorize(['admin']), sejourController.createSejour)
-router.patch('/:id', authenticate, authorize(['admin']), sejourController.updateSejour)
-router.patch('/:id/availability', authenticate, authorize(['admin']), sejourController.setAvailability)
-
 export default router
-

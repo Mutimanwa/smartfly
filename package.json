@@ -1,13 +1,17 @@
 {
   "name": "smartfly",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "backend": "npm --prefix backend run dev",
+    "seed": "npm --prefix backend run seed",
+    "mock": "npm --prefix backend run mock",
+    "figma": "node scripts/figma.mjs"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.0",
@@ -20,6 +24,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
@@ -27,6 +33,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
+    "jsdom": "^31.0.1",
     "vite": "^8.0.12"
   }
 }
