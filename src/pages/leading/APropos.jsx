@@ -71,9 +71,9 @@ export default function APropos() {
       <PublicHeader solid />
 
       {/* Hero */}
-      <header className="pt-32 pb-16 px-6 sm:px-10 bg-brand text-white">
+      <header className="pt-32 pb-16 px-6 sm:px-10 bg-navy text-white">
         <div className="max-w-4xl mx-auto text-center">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-white/80">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-gold-light">
             À propos
           </p>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight mt-3 leading-tight">
@@ -102,7 +102,7 @@ export default function APropos() {
       {/* Valeurs */}
       <section className="max-w-6xl mx-auto px-6 sm:px-10 py-20">
         <div className="text-center mb-12">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-brand">Nos valeurs</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-gold">Nos valeurs</p>
           <h2 className="text-3xl font-black tracking-tight mt-2">Ce qui guide chaque dossier</h2>
         </div>
 
@@ -123,7 +123,7 @@ export default function APropos() {
       <section className="bg-slate-50 border-y border-slate-100 py-20">
         <div className="max-w-6xl mx-auto px-6 sm:px-10">
           <div className="text-center mb-12">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-brand">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-gold">
               Notre méthode
             </p>
             <h2 className="text-3xl font-black tracking-tight mt-2">Un parcours en quatre temps</h2>
@@ -148,7 +148,7 @@ export default function APropos() {
 
       {/* Appel à l'action */}
       <section className="max-w-6xl mx-auto px-6 sm:px-10 py-20">
-        <Card className="p-8 sm:p-10 bg-brand border-brand text-white text-center">
+        <Card className="p-8 sm:p-10 bg-navy border-navy text-white text-center">
           <h2 className="text-2xl font-black tracking-tight">Prêt à partir ?</h2>
           <p className="text-white/60 text-sm font-medium mt-2 max-w-xl mx-auto">
             Consultez les offres du moment ou explorez nos destinations. Tout ce qui est affiché
@@ -156,7 +156,7 @@ export default function APropos() {
           </p>
           <div className="flex flex-wrap justify-center gap-3 mt-7">
             <Link to="/offres">
-              <Button variant="brand" icon={ArrowRight} className="flex-row-reverse">
+              <Button variant="gold" icon={ArrowRight} className="flex-row-reverse">
                 Voir les offres
               </Button>
             </Link>
@@ -169,7 +169,7 @@ export default function APropos() {
         </Card>
       </section>
 
-      <footer className="bg-brand text-white/60 px-6 sm:px-10 py-10">
+      <footer className="bg-navy text-white/60 px-6 sm:px-10 py-10">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-4 text-xs font-medium">
           <p>© 2024 VoyageSerein. Tous droits réservés.</p>
           <p>Excellence en voyage sur mesure.</p>

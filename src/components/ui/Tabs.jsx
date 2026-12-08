@@ -10,7 +10,7 @@ export default function Tabs({ tabs, value, onChange, className = '' }) {
             type="button"
             onClick={() => onChange(tab.value)}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-              active ? 'bg-brand text-white shadow-sm' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+              active ? 'bg-navy text-white shadow-sm' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
             {Icon && <Icon className="w-3.5 h-3.5" />}

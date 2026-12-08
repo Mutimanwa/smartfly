@@ -10,14 +10,14 @@ export default function AuthLayout() {
             <div className="w-9 h-9 bg-brand rounded-xl flex items-center justify-center text-white shadow-md shadow-brand/20">
               <Plane className="w-5 h-5" />
             </div>
-            <span className="text-xl font-black tracking-tight text-brand">
+            <span className="text-xl font-black tracking-tight text-navy">
               Smart<span className="text-brand">Fly</span>
             </span>
           </Link>
           <Outlet />
         </div>
 
-        <div className="hidden lg:flex lg:w-1/2 relative bg-brand p-12 flex-col justify-between overflow-hidden">
+        <div className="hidden lg:flex lg:w-1/2 relative bg-navy p-12 flex-col justify-between overflow-hidden">
           <div
             className="absolute inset-0 bg-cover bg-center opacity-60"
             style={{
@@ -25,10 +25,10 @@ export default function AuthLayout() {
                 "url('https://images.unsplash.com/photo-1540959733332-eab4deceeaf7?auto=format&fit=crop&w=1200&q=80')",
             }}
           />
-          <div className="absolute inset-0 bg-linear-to-t from-brand via-brand/40 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-navy via-navy/40 to-transparent" />
 
           <div className="relative z-10 flex items-center gap-2 text-xs font-bold text-white/80 uppercase tracking-widest">
-            <Star className="w-4 h-4 text-brand" />
+            <Star className="w-4 h-4 text-gold-light" />
             Voyage sur mesure
           </div>
 

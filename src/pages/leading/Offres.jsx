@@ -91,9 +91,9 @@ export default function Offres() {
       <PublicHeader solid />
 
       {/* Hero */}
-      <header className="pt-32 pb-14 px-6 sm:px-10 bg-brand text-white">
+      <header className="pt-32 pb-14 px-6 sm:px-10 bg-navy text-white">
         <div className="max-w-6xl mx-auto text-center">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-white/80">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-gold-light">
             Offres exclusives
           </p>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight mt-3">
@@ -104,7 +104,7 @@ export default function Offres() {
             catalogue publié par notre agence — aucune n'est fictive.
           </p>
           <p className="inline-flex items-center gap-2 mt-6 text-xs font-bold text-white/80 bg-white/10 border border-white/15 px-4 py-2 rounded-full">
-            <BadgePercent className="w-4 h-4 text-white/80" />
+            <BadgePercent className="w-4 h-4 text-gold-light" />
             Jusqu'à {Math.round(DISCOUNT * 100)} % de remise sur une sélection
           </p>
         </div>
@@ -119,7 +119,7 @@ export default function Offres() {
               type="button"
               onClick={() => setFilter(f.id)}
               className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                filter === f.id ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-100'
+                filter === f.id ? 'bg-navy text-white' : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
               {f.label}
@@ -217,7 +217,7 @@ export default function Offres() {
                       </p>
 
                       <Link to={user ? offer.to : '/auth/login'} className="block mt-4">
-                        <Button variant="brand" className="w-full justify-center" icon={ArrowRight}>
+                        <Button variant="gold" className="w-full justify-center" icon={ArrowRight}>
                           Réserver maintenant
                         </Button>
                       </Link>
@@ -259,9 +259,9 @@ export default function Offres() {
 
       {/* Compte à rebours indicatif : les offres suivent l'expiration des départs */}
       <section className="max-w-6xl mx-auto px-6 sm:px-10 py-14">
-        <Card className="p-6 sm:p-8 bg-brand border-brand text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+        <Card className="p-6 sm:p-8 bg-navy border-navy text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-white/80">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-gold-light">
               Membres privilégiés
             </p>
             <h2 className="text-xl font-black tracking-tight mt-1">Le Cercle VoyageSerein</h2>
@@ -271,14 +271,14 @@ export default function Offres() {
             </p>
           </div>
           <Link to={user ? '/client/dashboard' : '/auth/register'}>
-            <Button variant="brand" icon={Sparkles}>
+            <Button variant="gold" icon={Sparkles}>
               {user ? 'Mon espace' : 'Devenir membre'}
             </Button>
           </Link>
         </Card>
       </section>
 
-      <footer className="bg-brand text-white/60 px-6 sm:px-10 py-10">
+      <footer className="bg-navy text-white/60 px-6 sm:px-10 py-10">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-4 text-xs font-medium">
           <p>© 2024 VoyageSerein. Tous droits réservés.</p>
           <p>{formatRelativeDays(0)}</p>

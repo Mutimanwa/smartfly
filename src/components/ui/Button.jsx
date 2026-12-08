@@ -15,7 +15,8 @@ export default function Button({
 
   const variants = {
     brand: 'bg-brand hover:bg-brand-hover text-white shadow-sm shadow-brand/20',
-    dark: 'bg-brand hover:bg-brand-hover text-white shadow-sm',
+    gold: 'bg-gold hover:bg-gold-light text-white shadow-sm shadow-gold/20',
+    dark: 'bg-navy hover:bg-navy/90 text-white shadow-sm',
     light: 'bg-brand-light text-brand hover:bg-brand/10',
     ghost: 'bg-transparent hover:bg-slate-100 text-slate-700',
     danger: 'bg-status-danger text-white hover:bg-status-danger/90',

@@ -9,11 +9,10 @@ n'est jamais vrai.
 
 | Élément | Valeur |
 |---|---|
-| Indigo principal | `#3B4FE4` — **couleur unique du produit** : navigation, boutons, sections sombres, accents |
-| Indigo hover | `#2A3BC2` |
+| Indigo principal | `#3B4FE4` (boutons, sidebar active, chiffres clés) |
 | Lavande | `#EEF0FF` (fonds doux, badge « En attente », carte « Réserver ») |
-| ~~Navy `#0B1E33`~~ | **retiré** — remplacé par l'indigo partout |
-| ~~Or `#8B7343`~~ | **retiré** — aucune couleur dorée dans le produit |
+| Navy | `#0B1E33` (sections sombres de l'accueil, pied de page) |
+| Or | `#8B7343` (touches premium) |
 | Cartes | fond blanc, rayon ~16 px, bordure très légère, ombre douce |
 | Libellés | petites capitales, interlettrage large, gris `#94A3B8` |
 | Police | **Poppins uniquement** (400 à 700), y compris dans les champs de formulaire |
@@ -68,20 +67,6 @@ Trois règles associées :
 3. **Google Fonts ne charge que 400, 500, 600 et 700.** Charger 800 et 900 était
    inutile puisqu'ils ne sont plus produits par le CSS.
 
-## Une seule famille de bleu
-
-Le produit n'utilise qu'**un seul bleu**, l'indigo `#3B4FE4`. Les anciennes
-palettes ont été supprimées du code et des tokens :
-
-| Ancienne couleur | Où elle était | Remplacée par |
-|---|---|---|
-| Navy `#0B1E33` | barre de navigation publique, pieds de page, cartes sombres, dégradés sur photo | indigo `brand` |
-| Or `#8B7343` / `#C5A880` | boutons de l'accueil (« S'inscrire », « Commencer l'aventure »), sous-titre de la sidebar, badges administrateur | indigo `brand` |
-| Variantes `gold` de `Button`/`Badge`, variante `navy` de `Card` | composants | **supprimées** (plus de couleur disponible par erreur) |
-
-Résultat : 12 écrans vérifiés (public, auth, administration), **0 occurrence** de
-`navy` ou `gold` dans le HTML rendu.
-
 ## Corrections appliquées
 
 | # | Écart constaté | Correction |
@@ -96,10 +81,8 @@ Résultat : 12 écrans vérifiés (public, auth, administration), **0 occurrence
 
 ## Conventions à respecter pour toute nouvelle page
 
-- **Une seule couleur d'accent : `brand`.** Ne jamais introduire de seconde
-  palette (pas de navy, pas d'or, pas de teinte « premium » séparée).
 - Ne jamais coder une couleur en dur : utiliser les tokens de `src/index.css`
-  (`brand`, `brand-hover`, `brand-light`, `status-*`).
+  (`brand`, `brand-light`, `navy`, `gold`, `status-*`).
 - Un seul titre de page : `PageHeader` dans le contenu ; l'en-tête de
   `DashboardLayout` porte la salutation ou le nom de la section, pas le titre.
 - Statuts : `success` (confirmé), `warning` (en attente, lavande),

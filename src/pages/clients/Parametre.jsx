@@ -162,7 +162,7 @@ export default function Parametres() {
               <div>
                 <h2 className="text-sm font-black text-slate-900">{profile?.name}</h2>
                 <div className="mt-1">
-                  <Badge variant={'info'}>
+                  <Badge variant={profile?.role === 'admin' ? 'gold' : 'info'}>
                     {profile?.role === 'admin' ? 'Administrateur' : 'Voyageur Premium'}
                   </Badge>
                 </div>

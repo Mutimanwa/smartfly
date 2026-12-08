@@ -64,13 +64,13 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white text-slate-900">
       {/* Navigation */}
-      <nav className="fixed top-0 inset-x-0 z-50 flex items-center justify-between px-6 sm:px-10 py-4 bg-[#232FA8]/95 backdrop-blur border-b border-white/10">
+      <nav className="fixed top-0 inset-x-0 z-50 flex items-center justify-between px-6 sm:px-10 py-4 bg-navy/90 backdrop-blur border-b border-white/10">
         <Link to="/" className="flex items-center gap-2 text-white">
           <div className="w-8 h-8 bg-brand rounded-lg flex items-center justify-center">
             <Plane className="w-4 h-4" />
           </div>
           <span className="text-lg font-black tracking-tight">
-            Smart<span className="text-white/80">Fly</span>
+            Smart<span className="text-gold-light">Fly</span>
           </span>
         </Link>
 
@@ -83,7 +83,7 @@ export default function Home() {
 
         {user ? (
           <Link to={dashboardPath}>
-            <Button variant="brand" size="sm" className="px-5">Mon espace</Button>
+            <Button variant="gold" size="sm" className="px-5">Mon espace</Button>
           </Link>
         ) : (
           <div className="flex items-center gap-2">
@@ -93,7 +93,7 @@ export default function Home() {
               </Button>
             </Link>
             <Link to="/auth/register">
-              <Button variant="brand" size="sm" className="px-5">S'inscrire</Button>
+              <Button variant="gold" size="sm" className="px-5">S'inscrire</Button>
             </Link>
           </div>
         )}
@@ -108,15 +108,15 @@ export default function Home() {
               "url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1920&q=80')",
           }}
         />
-        <div className="absolute inset-0 bg-linear-to-b from-brand/70 via-[#232FA8]/40 to-[#1B2380]/90" />
+        <div className="absolute inset-0 bg-linear-to-b from-navy/80 via-navy/40 to-navy/90" />
 
         <div className="relative z-10 text-center max-w-3xl pt-24 animate-slide-up">
           <span className="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-white text-[11px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-6 backdrop-blur">
-            <Compass className="w-3.5 h-3.5 text-white/80" />
+            <Compass className="w-3.5 h-3.5 text-gold-light" />
             Agence de voyage premium
           </span>
           <h1 className="text-4xl sm:text-6xl font-black text-white leading-tight tracking-tight">
-            Voyagez avec <span className="text-white/80">précision</span>, réservez avec élégance.
+            Voyagez avec <span className="text-gold-light">précision</span>, réservez avec élégance.
           </h1>
           <p className="text-white/70 text-base sm:text-lg mt-5 max-w-xl mx-auto leading-relaxed">
             Vols, séjours et expériences sur mesure. SmartFly orchestre chaque détail de votre
@@ -124,7 +124,7 @@ export default function Home() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-8">
             <Link to={user ? dashboardPath : '/auth/register'}>
-              <Button variant="brand" size="lg" className="px-8">
+              <Button variant="gold" size="lg" className="px-8">
                 Commencer l'aventure
               </Button>
             </Link>
@@ -197,7 +197,7 @@ export default function Home() {
                   alt={destination.city}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-linear-to-t from-[#1B2380]/90 via-[#232FA8]/20 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-navy/90 via-navy/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between">
                   <div>
                     <p className="flex items-center gap-1.5 text-[10px] font-bold text-white/60 uppercase tracking-widest">
@@ -217,7 +217,7 @@ export default function Home() {
 
       {/* CTA */}
       <section id="contact" className="max-w-6xl mx-auto px-6 py-20">
-        <div className="bg-brand rounded-3xl p-10 sm:p-14 text-center relative overflow-hidden">
+        <div className="bg-navy rounded-3xl p-10 sm:p-14 text-center relative overflow-hidden">
           <Globe className="absolute -right-10 -bottom-10 w-64 h-64 text-white/5" />
           <h2 className="text-3xl font-black text-white tracking-tight relative z-10">
             Prêt à décoller ?
@@ -227,7 +227,7 @@ export default function Home() {
           </p>
           <div className="mt-8 flex justify-center relative z-10">
             <Link to={user ? dashboardPath : '/auth/register'}>
-              <Button variant="brand" size="lg" icon={ArrowRight} className="px-8 flex-row-reverse">
+              <Button variant="gold" size="lg" icon={ArrowRight} className="px-8 flex-row-reverse">
                 Réserver maintenant
               </Button>
             </Link>

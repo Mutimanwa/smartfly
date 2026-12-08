@@ -31,19 +31,19 @@ export default function PublicHeader({ links = PUBLIC_LINKS, solid = false }) {
   return (
     <nav
       className={`fixed top-0 inset-x-0 z-50 flex items-center justify-between gap-4 px-6 sm:px-10 py-4 backdrop-blur border-b transition-colors ${
-        solid ? 'bg-white/95 border-slate-200' : 'bg-[#232FA8]/95 border-white/10'
+        solid ? 'bg-white/95 border-slate-200' : 'bg-navy/90 border-white/10'
       }`}
     >
       <Link
         to="/"
-        className={`flex items-center gap-2 ${solid ? 'text-brand' : 'text-white'}`}
+        className={`flex items-center gap-2 ${solid ? 'text-navy' : 'text-white'}`}
         aria-label="SmartFly, retour à l’accueil"
       >
         <div className="w-8 h-8 bg-brand rounded-lg flex items-center justify-center text-white">
           <Plane className="w-4 h-4" />
         </div>
         <span className="text-lg font-black tracking-tight">
-          Smart<span className="text-white/80">Fly</span>
+          Smart<span className="text-gold-light">Fly</span>
         </span>
       </Link>
 
@@ -56,9 +56,9 @@ export default function PublicHeader({ links = PUBLIC_LINKS, solid = false }) {
           const isActive = !link.hash && location.pathname === link.to
           const className = `transition-colors ${
             isActive
-              ? 'text-white/80 font-semibold'
+              ? 'text-gold-light font-semibold'
               : solid
-                ? 'hover:text-brand'
+                ? 'hover:text-navy'
                 : 'hover:text-white'
           }`
 
@@ -81,7 +81,7 @@ export default function PublicHeader({ links = PUBLIC_LINKS, solid = false }) {
 
       {user ? (
         <Link to={dashboardPath}>
-          <Button variant="brand" size="sm" className="px-5">
+          <Button variant="gold" size="sm" className="px-5">
             Mon espace
           </Button>
         </Link>
@@ -97,7 +97,7 @@ export default function PublicHeader({ links = PUBLIC_LINKS, solid = false }) {
             </Button>
           </Link>
           <Link to="/auth/register">
-            <Button variant="brand" size="sm" className="px-5">
+            <Button variant="gold" size="sm" className="px-5">
               S'inscrire
             </Button>
           </Link>

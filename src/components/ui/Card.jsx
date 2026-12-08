@@ -9,7 +9,7 @@ export default function Card({
 
   const variants = {
     white: 'bg-white border-slate-200/70 shadow-sm text-slate-900',
-    dark: 'bg-brand border-brand shadow-xl text-white',
+    navy: 'bg-navy border-slate-800 shadow-xl text-white',
     outline: 'border-slate-200 bg-transparent text-slate-900',
     flat: 'bg-slate-50 border-slate-200/60 text-slate-900',
   }

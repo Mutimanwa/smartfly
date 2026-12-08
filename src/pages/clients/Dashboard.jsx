@@ -197,7 +197,7 @@ export default function ClientDashboard() {
                   backgroundImage: `url(${nextTrip.sejour?.image || 'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=600&q=80'})`,
                 }}
               >
-                <div className="absolute inset-0 bg-linear-to-t from-brand/90 via-brand/30 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-navy/90 via-navy/30 to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4">
                   <Badge variant={RESERVATION_STATUS[nextTrip.status]?.variant || 'info'}>
                     {RESERVATION_STATUS[nextTrip.status]?.label || nextTrip.status}

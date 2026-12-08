@@ -119,13 +119,13 @@ export default function AdminParametres() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="p-6 lg:col-span-2">
           <div className="flex items-center gap-4 mb-6">
-            <div className="w-16 h-16 rounded-2xl bg-brand text-white flex items-center justify-center font-black text-xl">
+            <div className="w-16 h-16 rounded-2xl bg-navy text-white flex items-center justify-center font-black text-xl">
               {initialsOf(profile?.name)}
             </div>
             <div>
               <h2 className="text-sm font-black text-slate-900">{profile?.name}</h2>
               <div className="mt-1">
-                <Badge variant="info">Administrateur</Badge>
+                <Badge variant="gold">Administrateur</Badge>
               </div>
             </div>
           </div>

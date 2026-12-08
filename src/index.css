@@ -6,9 +6,13 @@
   --color-brand-hover: #2A3BC2;    /* Bleu survol */
   --color-brand-light: #EEF0FF;    /* Fond bleu clair / badges */
 
-  /* Une seule famille de bleu : l'indigo brand porte toute l'identité.
-     Les anciens tokens navy/gold ont été retirés pour éviter qu'une
-     nouvelle page ne réintroduise un thème différent. */
+  /* Nuances sombres (Navy) */
+  --color-navy: #0B1E33;           /* Bleu nuit (Landing section & Footer) */
+  --color-navy-sidebar: #0F172A;   /* Fond des sidebars */
+
+  /* Touches haut de gamme (Gold) */
+  --color-gold: #8B7343;           /* Doré principal */
+  --color-gold-light: #C5A880;     /* Doré clair */
 
   /* Statuts */
   --color-status-success: #10B981; /* Vert (Confirmé / Payé) */
