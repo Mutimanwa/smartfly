@@ -206,7 +206,7 @@ export default function Reservation() {
 
           <Card className="p-6">
             <h2 className="flex items-center gap-2 text-sm font-black text-slate-900 mb-5">
-              <Sparkles className="w-4 h-4 text-gold" /> Options
+              <Sparkles className="w-4 h-4 text-brand" /> Options
             </h2>
             <div className="space-y-3">
               <label className="flex items-center justify-between gap-4 p-4 rounded-xl border border-slate-100 hover:border-brand/30 transition-colors cursor-pointer">
@@ -285,7 +285,7 @@ export default function Reservation() {
                 alt={item.title || item.destination}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-linear-to-t from-navy/70 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-brand/70 to-transparent" />
               <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 bg-white/20 backdrop-blur text-white text-[10px] font-bold px-3 py-1 rounded-lg uppercase tracking-wider">
                 {isVol ? <Plane className="w-3 h-3" /> : <BedDouble className="w-3 h-3" />}
                 {isVol ? 'Vol' : 'Séjour'}

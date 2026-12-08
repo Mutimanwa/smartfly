@@ -79,7 +79,7 @@ export default function MesVoyages() {
                   alt={reservation.sejour?.title || reservation.vol?.destination}
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-linear-to-t from-navy/60 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-brand/60 to-transparent" />
                 <div className="absolute top-3 right-3">
                   <Badge variant={status.variant}>{status.label}</Badge>
                 </div>

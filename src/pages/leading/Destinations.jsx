@@ -92,7 +92,7 @@ export default function Destinations() {
       {/* Hero */}
       <header className="pt-32 pb-16 px-6 sm:px-10 bg-gradient-to-b from-slate-50 to-white">
         <div className="max-w-6xl mx-auto text-center">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-gold">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-brand">
             Collection SmartFly
           </p>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight mt-3">
@@ -118,7 +118,7 @@ export default function Destinations() {
                   onClick={() => setRegion(r.id)}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     region === r.id
-                      ? 'bg-navy text-white'
+                      ? 'bg-brand text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -252,7 +252,7 @@ export default function Destinations() {
         )}
       </section>
 
-      <footer className="bg-navy text-white/60 px-6 sm:px-10 py-10">
+      <footer className="bg-brand text-white/60 px-6 sm:px-10 py-10">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-4 text-xs font-medium">
           <p>© 2024 VoyageSerein. Tous droits réservés.</p>
           <p>Excellence en voyage sur mesure.</p>

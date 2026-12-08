@@ -168,7 +168,7 @@ export default function DetailVoyage() {
               <div className="space-y-3">
                 {reservation.passengers.map((passenger, index) => (
                   <div key={index} className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center font-black text-[10px]">
+                    <div className="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center font-black text-[10px]">
                       {(passenger.firstName?.[0] || '') + (passenger.lastName?.[0] || '')}
                     </div>
                     <div>
@@ -187,7 +187,7 @@ export default function DetailVoyage() {
         </div>
 
         <div className="space-y-6">
-          <div className="bg-navy rounded-2xl p-6 text-white space-y-5">
+          <div className="bg-brand rounded-2xl p-6 text-white space-y-5">
             <h3 className="text-[10px] font-bold uppercase tracking-wider text-white/60">
               Récapitulatif financier
             </h3>

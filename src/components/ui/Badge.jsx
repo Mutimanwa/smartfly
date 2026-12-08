@@ -1,11 +1,10 @@
-import { CircleCheck, Clock, CircleX, Info, Crown } from 'lucide-react'
+import { CircleCheck, Clock, CircleX, Info } from 'lucide-react'
 
 const ICONS = {
   success: CircleCheck,
   warning: Clock,
   danger: CircleX,
   info: Info,
-  gold: Crown,
 }
 
 export default function Badge({ variant = 'info', children, className = '', showIcon = true }) {
@@ -18,8 +17,6 @@ export default function Badge({ variant = 'info', children, className = '', show
     danger: 'bg-status-danger/10 text-status-danger',
     info: 'bg-brand-light text-brand',
     neutral: 'bg-slate-100 text-slate-600',
-    gold: 'bg-amber-50 text-amber-700 border border-amber-200',
-    navy: 'bg-navy text-white',
   }
 
   const Icon = ICONS[variant]

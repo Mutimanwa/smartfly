@@ -53,8 +53,8 @@ export default function Sidebar({ role = 'client' }) {
               S
             </div>
             <div className="flex flex-col">
-              <span className="text-lg font-black tracking-tight text-navy leading-none">SmartFly</span>
-              <span className="text-[10px] font-bold text-gold uppercase tracking-widest mt-0.5">
+              <span className="text-lg font-black tracking-tight text-brand leading-none">SmartFly</span>
+              <span className="text-[10px] font-bold text-brand uppercase tracking-widest mt-0.5">
                 {role === 'admin' ? 'Espace Agence' : 'Premium Club'}
               </span>
             </div>

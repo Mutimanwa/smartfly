@@ -44,7 +44,7 @@ export default function DashboardLayout({ children }) {
             type="button"
             aria-label="Fermer le menu"
             onClick={() => setMobileOpen(false)}
-            className="absolute inset-0 bg-navy/40 backdrop-blur-sm"
+            className="absolute inset-0 bg-brand/40 backdrop-blur-sm"
           />
           <div className="relative h-full w-64">
             <Sidebar role={user?.role} />

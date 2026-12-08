@@ -19,7 +19,7 @@ export default function Modal({ open, onClose, title, description, children, foo
         type="button"
         aria-label="Fermer"
         onClick={onClose}
-        className="absolute inset-0 bg-navy/40 backdrop-blur-sm cursor-default"
+        className="absolute inset-0 bg-brand/40 backdrop-blur-sm cursor-default"
       />
       <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-100 animate-scale-up">
         <div className="flex items-start justify-between gap-4 p-6 border-b border-slate-100">
