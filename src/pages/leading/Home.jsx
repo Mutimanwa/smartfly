@@ -75,9 +75,10 @@ export default function Home() {
         </Link>
 
         <div className="hidden md:flex gap-8 text-sm font-semibold text-white/70">
+          <Link to="/a-propos" className="hover:text-white transition-colors">À propos</Link>
           <a href="#services" className="hover:text-white transition-colors">Services</a>
-          <a href="#destinations" className="hover:text-white transition-colors">Destinations</a>
-          <a href="#contact" className="hover:text-white transition-colors">Contact</a>
+          <Link to="/destinations" className="hover:text-white transition-colors">Destinations</Link>
+          <Link to="/offres" className="hover:text-white transition-colors">Offres</Link>
         </div>
 
         {user ? (

@@ -81,6 +81,20 @@ Les données sont réinitialisées à chaque redémarrage. Ce mock est uniquemen
 
 ---
 
+## Pages publiques
+
+| Route | Contenu | Source des données |
+|---|---|---|
+| `/` | Accueil (hero, services, destinations vedettes, avis) | contenu éditorial |
+| `/destinations` | Collection de destinations, filtre par continent | **séjours et vols publiés par l'admin** |
+| `/offres` | Offres remisées, prix barré, compte à rebours des départs | **séjours et vols publiés par l'admin** |
+| `/a-propos` | Valeurs, méthode, chiffres clés | contenu éditorial |
+
+Les pages `Destinations` et `Offres` se construisent au chargement à partir de
+`GET /sejours` et `GET /vols` : dès qu'un administrateur publie un séjour ou un
+vol, il apparaît côté public sans redéploiement. Une destination sans séjour
+publié est présentée comme une liaison aérienne.
+
 ## Design de référence
 
 Les maquettes 1440 px du dossier `maquette/` fixent la charte (indigo `#3B4FE4`,

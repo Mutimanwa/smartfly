@@ -5,6 +5,9 @@ import Home from './pages/leading/Home'
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import NotFound from './pages/leading/NotFound'
+import Destinations from './pages/leading/Destinations'
+import Offres from './pages/leading/Offres'
+import APropos from './pages/leading/APropos'
 
 // Espace administration
 import AdminDashboard from './pages/admin/Dashboard'
@@ -37,6 +40,9 @@ export default function App() {
       <Routes>
         {/* Routes publiques */}
         <Route path="/" element={<Home />} />
+        <Route path="/destinations" element={<Destinations />} />
+        <Route path="/offres" element={<Offres />} />
+        <Route path="/a-propos" element={<APropos />} />
         <Route path="/auth" element={<AuthLayout />}>
           <Route index element={<Navigate to="login" replace />} />
           <Route path="login" element={<Login />} />
